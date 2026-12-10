@@ -1,0 +1,17 @@
+{
+  "name": "La Ruota di Fausto",
+  "short_name": "Ruota di Fausto",
+  "description": "Il gioco della ruota, con canzoni, strade e montagne",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#151331",
+  "theme_color": "#151331",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

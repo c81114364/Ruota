@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#151331">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>La Ruota di Fausto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffd27a'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23ec8f95'/%3E%3Cpath d='M32 32 L32 7 A25 25 0 0 1 57 32Z' fill='%23f6b47a'/%3E%3Cpath d='M32 32 L32 57 A25 25 0 0 1 7 32Z' fill='%239b8ee0'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23151331'/%3E%3C/svg%3E">
+<style>
+:root{
+  --night:#151331; --violet:#352b5e; --rose:#ec8f95; --peach:#f6b47a; --gold:#ffd27a;
+  --cream:#fbf6ec; --ink:#1c1a2e; --sky:#62c6f0; --teal:#3fb6a8; --empty:#2a3764;
+  --tile:34px; --tileh:40px; --tilef:23px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--cream);
+  background:linear-gradient(180deg,#151331 0%,#2a2450 60%,#3e2a57 100%);overflow:hidden;
+  user-select:none;-webkit-user-select:none}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+input{font-family:inherit;user-select:text;-webkit-user-select:text}
+.screen{position:fixed;inset:0;display:none}
+.screen.active{display:flex}
+
+/* ---------- Home ---------- */
+#home{flex-direction:column;align-items:stretch;
+  background:linear-gradient(180deg,#141233 0%,#2f2860 32%,#7d4d78 62%,#ef9f7d 100%)}
+#home .title{text-align:center;padding:max(28px,env(safe-area-inset-top)) 16px 0;position:relative;z-index:2}
+#home .t1{font-size:24px;letter-spacing:.08em;opacity:.9}
+#home .t2{font-size:64px;font-weight:900;color:var(--gold);line-height:1;letter-spacing:.02em;
+  text-shadow:0 3px 0 #b5683f,0 8px 22px rgba(0,0,0,.45)}
+#home .t3{font-size:16px;font-style:italic;opacity:.85;margin-top:8px}
+#home svg.mount{flex:1 1 auto;width:100%;min-height:120px;display:block}
+#home .menu{background:#221a3d;padding:4px 20px max(22px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px;align-items:center}
+#home .menu > *{width:min(420px,100%)}
+.menu2{display:flex;gap:10px}
+.menu2 .big{flex:1;font-size:18px;min-height:56px}
+.stars{position:absolute;top:0;left:0;width:2px;height:2px;border-radius:50%;background:transparent;
+  box-shadow:24px 60px #fff,80px 140px #fff,150px 30px #fff,220px 110px #fff,290px 50px #fff,350px 150px #fff,
+  400px 80px #fff,60px 220px #fff,180px 200px #fff,320px 240px #fff,430px 200px #fff,500px 40px #fff,
+  560px 130px #fff,620px 70px #fff,700px 160px #fff,760px 60px #fff,840px 120px #fff,900px 40px #fff;
+  opacity:.7}
+
+/* ---------- Buttons ---------- */
+.big{border:none;border-radius:16px;min-height:64px;font-size:22px;font-weight:800;color:var(--ink);
+  box-shadow:0 4px 0 rgba(0,0,0,.28);padding:6px 12px;line-height:1.15}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.big:disabled{opacity:.35;filter:grayscale(.6);transform:none}
+.big small{display:block;font-size:14px;font-weight:600;opacity:.75;margin-top:2px}
+.big small:empty{display:none}
+.b-spin{background:linear-gradient(180deg,#f8c08c,#ec8f95)}
+.b-vow{background:linear-gradient(180deg,#a3e6dd,#3fb6a8)}
+.b-sol{background:linear-gradient(180deg,#ffe7ad,#ffd27a)}
+.b-ghost{background:rgba(255,255,255,.13);color:var(--cream);box-shadow:none;border:2px solid rgba(255,255,255,.18)}
+
+/* ---------- Game ---------- */
+#game{flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) 3px max(6px,env(safe-area-inset-bottom))}
+#left{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+#panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
+#players{display:flex;gap:6px}
+.pl{flex:1;min-width:0;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;
+  padding:4px 4px 5px;text-align:center;transition:background .25s,border-color .25s}
+.pl.active{border-color:var(--peach);background:rgba(246,180,122,.2);box-shadow:0 0 14px rgba(246,180,122,.35)}
+.pl .nm{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .rd{font-size:23px;font-weight:800;color:var(--gold);white-space:nowrap}
+.pl .tt{font-size:12px;opacity:.8;white-space:nowrap}
+.pl .jl{color:var(--gold)}
+#catbar{display:flex;align-items:center;gap:8px}
+#round-label{font-size:13px;opacity:.8;white-space:nowrap;min-width:64px}
+#round-label.timer{font-size:20px;font-weight:800;color:var(--gold);opacity:1}
+#round-label.timer.low{color:#ff7b7b}
+#category{flex:1;min-width:0;text-align:center;background:var(--rose);color:var(--ink);border-radius:16px;
+  padding:4px 10px 5px;line-height:1.15}
+#cat-name{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;opacity:.65;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+#cat-title{font-size:19px;line-height:1.15;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#btn-menu{width:44px;height:36px;border:none;border-radius:10px;background:rgba(255,255,255,.13);
+  color:var(--cream);font-size:20px;flex:0 0 auto}
+#board-wrap{display:flex;justify-content:center}
+#board{display:grid;gap:2px;padding:3px;background:#100e2b;border:2px solid rgba(246,180,122,.6);
+  border-radius:12px;box-shadow:inset 0 0 18px rgba(0,0,0,.6),0 4px 18px rgba(0,0,0,.35)}
+.cell{width:var(--tile);height:var(--tileh);border-radius:4px;background:var(--empty);
+  display:flex;align-items:center;justify-content:center;font-weight:800;
+  font-size:var(--tilef);color:var(--ink);line-height:1}
+.cell.slot{background:var(--cream);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.cell.lit{background:var(--sky);box-shadow:0 0 12px var(--sky)}
+.cell.typed{color:#2457c5}
+.cell.cursor{background:#ffd43b;box-shadow:0 0 10px #ffd43b;outline:2px solid #fff;outline-offset:-2px}
+.cell.reveal{animation:flip .35s ease-out}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+#msg{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;
+  line-height:1.25;padding:4px 10px;background:rgba(0,0,0,.25);border-radius:12px}
+#msg b{color:var(--peach)}
+
+.pane{display:none;flex-direction:column;min-height:0}
+.pane.show{display:flex;flex:1 1 auto}
+#p-actions{justify-content:center;gap:12px;padding:6px 4px}
+#p-wheel{align-items:center;justify-content:center;gap:10px;padding-top:4px}
+#wheel-box{position:relative;margin-top:12px}
+#wheel{display:block;border-radius:50%;touch-action:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#pointer{position:absolute;top:-14px;left:50%;width:0;height:0;margin-left:-16px;
+  border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid var(--gold);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));transform-origin:50% 0;transition:transform .07s;z-index:2}
+#pointer.flap{transform:rotate(-14deg)}
+#hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30%;height:30%;border-radius:50%;
+  background:radial-gradient(circle,#2f2860,#141233);border:4px solid var(--gold);display:flex;align-items:center;
+  justify-content:center;text-align:center;font-weight:900;color:var(--gold);pointer-events:none;padding:4px;
+  line-height:1.05;font-size:18px}
+.wheel-row{display:flex;gap:10px;width:100%;max-width:440px}
+.wheel-row .big{min-height:56px}
+#b-wback{flex:1;font-size:17px}
+#b-dospin{flex:2;touch-action:none;-webkit-touch-callout:none;
+  background:linear-gradient(90deg,rgba(255,240,180,.95) 0 var(--pow,0%),transparent var(--pow,0%)),linear-gradient(180deg,#f8c08c,#ec8f95)}
+#b-dospin small{font-size:12px}
+#b-dospin.charging{box-shadow:0 0 0 3px var(--gold),0 4px 0 rgba(0,0,0,.28)}
+#glint{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%}
+.cell.flash{background:#d6efff;color:#1e4f8a}
+#p-rapid{align-items:center;justify-content:center;gap:18px;padding:8px}
+#rapid-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.buzz{width:min(230px,58vw);aspect-ratio:1;border-radius:50%;border:none;font-size:30px;font-weight:900;color:#fff;
+  letter-spacing:.04em;touch-action:manipulation;
+  background:radial-gradient(circle at 35% 30%,#ff9a9a,#d62f3c 58%,#8e1622);box-shadow:0 9px 0 #5d0d16,0 12px 30px rgba(0,0,0,.5)}
+.buzz.two{width:min(160px,40vw);font-size:22px}
+.buzz small{display:block;font-size:15px;font-weight:700;opacity:.95;margin-top:4px}
+.buzz:active{transform:translateY(6px);box-shadow:0 3px 0 #5d0d16}
+.buzz:disabled{filter:grayscale(.85);opacity:.4;transform:none}
+#rapid-info{display:none}
+#rapid-info b{color:var(--gold)}
+
+#p-keys{justify-content:flex-end;gap:6px;padding-bottom:2px}
+.krow{display:flex;gap:5px;justify-content:center}
+.key{flex:1 1 0;max-width:48px;min-width:0;min-height:62px;border:none;border-radius:9px;padding:0;
+  background:var(--cream);color:var(--ink);font-size:26px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.key.vow{background:#f7c6c9}
+.key:disabled{opacity:.3;box-shadow:none}
+.key.flash{background:var(--sky)!important;color:var(--ink)!important;opacity:1!important;transform:scale(1.12)}
+#kextra{display:flex;gap:8px;min-height:56px;align-items:center;justify-content:center}
+#kextra:empty{display:none}
+.kx{flex:1;min-height:54px;border:none;border-radius:12px;font-size:18px;font-weight:800;color:var(--ink)}
+.kx-back{flex:0 0 72px;background:var(--cream);font-size:22px}
+.kx-cancel{background:rgba(255,255,255,.15);color:var(--cream)}
+.kx-ok{background:linear-gradient(180deg,#ffe7ad,#ffd27a)}
+.kinfo{font-size:16px;opacity:.9;text-align:center}
+.kinfo b{color:var(--gold)}
+
+/* ---------- Overlay ---------- */
+#overlay{position:fixed;inset:0;background:rgba(10,8,30,.74);display:none;align-items:center;justify-content:center;
+  z-index:50;padding:16px}
+#overlay.show{display:flex}
+.card{width:min(460px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#3a2f66,#241e47);
+  border:2px solid var(--rose);border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.55);
+  animation:pop .22s ease-out}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.card h2{margin:0 0 10px;font-size:26px;color:var(--gold)}
+.card p{font-size:18px;line-height:1.4;margin:8px 0}
+.card p b{color:var(--gold)}
+.card .btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.card .phrase{font-size:22px;font-weight:800;letter-spacing:.03em;background:rgba(0,0,0,.28);padding:12px;border-radius:12px;margin:8px 0}
+.card .info{font-style:italic;opacity:.9}
+.card ul{text-align:left;font-size:17px;line-height:1.4;padding-left:20px;margin:6px 0}
+.card li{margin:6px 0}
+.rank{display:flex;justify-content:space-between;font-size:19px;padding:8px 12px;border-radius:10px;margin:4px 0;background:rgba(255,255,255,.06)}
+.rank.first{background:rgba(255,210,122,.22);font-weight:800}
+.set{margin:12px 0;text-align:left}
+.set label{display:block;font-size:15px;opacity:.85;margin-bottom:6px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:46px;border-radius:10px;border:2px solid rgba(255,255,255,.22);background:transparent;
+  color:var(--cream);font-size:16px;font-weight:700;padding:2px 4px}
+.seg button.on{background:var(--peach);color:var(--ink);border-color:var(--peach)}
+.set input{width:100%;min-height:46px;font-size:18px;border-radius:10px;border:2px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.25);color:var(--cream);padding:0 12px}
+.dedica{font-size:19px;line-height:1.5}
+.firma{text-align:right;font-style:italic;margin-top:12px;color:var(--peach)}
+
+/* ---------- Schermo largo (PC) ---------- */
+@media (max-height:760px){ .key{min-height:52px;font-size:23px} }
+@media (min-width:900px) and (orientation:landscape){
+  #game{flex-direction:row;padding:18px;gap:18px}
+  #left{flex:1 1 auto;justify-content:center;gap:12px}
+  #panel{flex:0 0 430px;justify-content:center}
+  #msg{font-size:20px;min-height:60px}
+  .pl .nm{font-size:17px}.pl .rd{font-size:26px}.pl .tt{font-size:14px}
+  #cat-name{font-size:13px} #cat-title{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SCHERMATA INIZIALE ================= -->
+<section id="home" class="screen active">
+  <div class="stars"></div>
+  <div class="title">
+    <div class="t1">La Ruota di</div>
+    <div class="t2" id="home-name">Fausto</div>
+    <div class="t3">tra canzoni, strade e montagne</div>
+  </div>
+  <svg class="mount" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="gRock" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#4f3560"/><stop offset=".5" stop-color="#7a4a6c"/><stop offset="1" stop-color="#f09a8c"/>
+      </linearGradient>
+      <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8a5a86"/><stop offset="1" stop-color="#3b2d5c"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 175 L35 150 L62 160 L100 126 L132 148 L160 136 L190 150 L230 128 L262 118 L300 142 L338 124 L372 140 L400 132 L400 240 L0 240Z" fill="url(#gFar)" opacity=".75"/>
+    <path d="M116 204 L124 146 L130 108 L136 84 L142 72 L148 80 L153 106 L158 140 L165 204Z" fill="url(#gRock)"/>
+    <path d="M156 204 L164 134 L169 88 L175 58 L184 40 L195 37 L205 45 L211 68 L216 106 L222 152 L229 204Z" fill="url(#gRock)"/>
+    <path d="M221 204 L228 144 L234 100 L241 68 L251 53 L262 57 L270 76 L276 110 L284 154 L293 204Z" fill="url(#gRock)"/>
+    <path d="M70 240 L112 198 L150 192 L200 196 L250 191 L298 200 L345 240Z" fill="#3a2a52"/>
+    <path d="M0 240 L0 208 L48 194 L96 212 L150 224 L210 214 L270 226 L330 208 L400 216 L400 240Z" fill="#221a3d"/>
+  </svg>
+  <div class="menu">
+    <button id="h-cont" class="big b-sol" style="display:none">Continua la partita<small></small></button>
+    <button id="h-play" class="big b-spin">Nuova partita</button>
+    <div class="menu2"><button id="h-rules" class="big b-ghost">Come si gioca</button><button id="h-set" class="big b-ghost">Impostazioni</button></div>
+    <div class="menu2"><button id="h-rec" class="big b-ghost">Record</button><button id="h-ded" class="big b-ghost">Dedica</button></div>
+  </div>
+</section>
+
+<!-- ================= PARTITA ================= -->
+<section id="game" class="screen">
+  <div id="left">
+    <div id="players"></div>
+    <div id="catbar"><span id="round-label"></span><div id="category"><span id="cat-name"></span><span id="cat-title"></span></div><button id="btn-menu" aria-label="Menu">☰</button></div>
+    <div id="board-wrap"><div id="board"></div></div>
+    <div id="msg"></div>
+  </div>
+  <div id="panel">
+    <div id="p-actions" class="pane">
+      <button id="b-spin" class="big b-spin">GIRA LA RUOTA<small></small></button>
+      <button id="b-vow" class="big b-vow">COMPRA UNA VOCALE<small></small></button>
+      <button id="b-sol" class="big b-sol">RISOLVI<small>completa la frase</small></button>
+    </div>
+    <div id="p-wheel" class="pane">
+      <div id="wheel-box"><div id="pointer"></div><canvas id="wheel" width="10" height="10"></canvas><canvas id="glint" width="10" height="10"></canvas><div id="hub"></div></div>
+      <div class="wheel-row"><button id="b-wback" class="big b-ghost">Indietro</button><button id="b-dospin" class="big"><span class="lbl">GIRA</span><small>tieni premuto e lascia</small></button></div>
+    </div>
+    <div id="p-keys" class="pane"><div id="keys"></div><div id="kextra"></div></div>
+    <div id="p-rapid" class="pane"><div id="rapid-btns"></div><div id="rapid-info"></div></div>
+  </div>
+</section>
+
+<div id="overlay"><div id="ov-card" class="card"></div></div>
+
+<script src="frasi.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   PERSONALIZZAZIONE: modifica qui titolo e dedica
+   ===================================================================== */
+const NOME_TITOLO = 'Fausto';
+const DEDICA = {
+  titolo: 'Per Fausto',
+  testo: 'Un gioco fatto apposta per te: le tue canzoni, le tue strade, le tue montagne e un po\' di Medioevo.<br>Buon Natale e buon divertimento!',
+  firma: 'Gabriele'
+};
+
+/* =====================================================================
+   ARCHIVIO DELLE FRASI
+   Le frasi stanno nel file frasi.js (nel file singolo sono incorporate
+   nel blocco <script> qui sopra): vedi le istruzioni in cima a quel file.
+   ===================================================================== */
+
+const PREMI = [
+  'un weekend a San Candido', 'una cena al Rifugio Locatelli, con vista sulle Tre Cime',
+  'un viaggio Bologna–Cortina (il percorso lo scegli tu)', 'una scorta di canederli per tutto l\'inverno',
+  'un\'edizione illustrata della Divina Commedia', 'una serata di cantautori con chitarra e vino rosso',
+  'una settimana in Val Pusteria', 'un juke-box con tutte le canzoni degli anni Settanta'
+];
+
+/* =====================================================================
+   COSTANTI E UTILITÀ
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const TEST = params.has('test') ? Math.max(1, +params.get('test') || 1) : 0;
+let TESTLEFT = TEST;
+const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHJKLMNPQRSTVWXYZ';
+const ACC = {'À':'A','Á':'A','È':'E','É':'E','Ì':'I','Í':'I','Ò':'O','Ó':'O','Ù':'U','Ú':'U'};
+const base = ch => ACC[ch] || ch;
+const isLetter = ch => /^[A-Z]$/.test(base(ch));
+const isVowel = L => VOWELS.includes(L);
+// frequenza indicativa delle lettere nell'italiano scritto (%)
+const FREQ = {E:11.8,A:11.7,I:11.3,O:9.8,U:3.0,N:6.9,L:6.5,R:6.4,T:5.6,S:5.0,C:4.5,D:3.7,P:3.0,M:2.5,V:2.1,
+  G:1.6,H:1.5,F:1.1,B:0.9,Z:0.5,Q:0.5,J:.05,K:.05,W:.05,X:.05,Y:.05};
+const VOWEL_COST = 500, SOLVE_BONUS = 1000, ROWS = 4, PHONE_COLS = 11, FINAL_SECONDS = 60;
+// 5 manche; la terza è la manche rapida, senza ruota
+const ROUNDS = 5, RAPID_ROUND = 3, RAPID_FLASH = 15, RAPID_CPU_FROM = .8, RAPID_ANSWER_SECS = 30;
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let SPEED = 1, PAUSED = false, GAME_TOKEN = 0;
+const T = ms => ms * SPEED;
+// sleep "legata" alla partita: se la partita finisce o si esce, le attese pendenti non riprendono più
+const sleep = ms => new Promise(res => {
+  const tok = GAME_TOKEN;
+  const chk = () => { if (tok !== GAME_TOKEN) return; if (PAUSED) return setTimeout(chk, 120); res(); };
+  setTimeout(chk, ms);
+});
+
+/* ---------- Impaginazione della frase sul tabellone ---------- */
+function computeLayout(text, cols, rows) {
+  const words = text.split(' ');
+  const lines = []; let cur = [], len = 0;
+  for (const w of words) {
+    const L = w.length;
+    if (L > cols) return null;
+    if (!cur.length) { cur = [w]; len = L; }
+    else if (len + 1 + L <= cols) { cur.push(w); len += 1 + L; }
+    else { lines.push(cur); cur = [w]; len = L; }
+  }
+  if (cur.length) lines.push(cur);
+  if (lines.length > rows) return null;
+  const r0 = Math.floor((rows - lines.length) / 2), pos = [];
+  lines.forEach((ws, i) => {
+    let c = Math.floor((cols - ws.join(' ').length) / 2);
+    ws.forEach(w => { for (let k = 0; k < w.length; k++) pos.push({ r: r0 + i, c: c++ }); c++; });
+  });
+  return pos;
+}
+
+const PHRASES = [];
+const EXCLUDED = [], SHORT = [];
+for (const [cat, list] of (typeof ARCHIVIO !== 'undefined' ? ARCHIVIO : [])) {
+  for (const item of list) {
+    const [t, title, info] = item.split('|');
+    const text = t.trim().toUpperCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ');
+    if (!computeLayout(text, PHONE_COLS, ROWS)) { EXCLUDED.push(text); console.warn('Frase esclusa:', text); continue; }
+    // niente tabelloni di una o due parole: servono almeno 3 parole
+    if (text.split(' ').length < 3) { SHORT.push(text); continue; }
+    PHRASES.push({ text, cat, title: (title || '').trim() || cat, info: (info || '').trim() });
+  }
+}
+
+/* =====================================================================
+   SALVATAGGI (memoria del browser)
+   ===================================================================== */
+const Store = {
+  key: 'ruotaFausto.v1', data: {},
+  load() {
+    try { this.data = JSON.parse(localStorage.getItem(this.key)) || {}; } catch (e) { this.data = {}; }
+    if (TEST) this.data = {};
+    const d = this.data;
+    if (!Array.isArray(d.used)) d.used = [];
+    d.stats = Object.assign({ games: 0, wins: 0, best: 0, finals: 0 }, d.stats || {});
+    d.settings = Object.assign({ name: NOME_TITOLO, p2: 'cpu', p2name: '', diff: 'normale',
+      speed: 'normale', sound: true }, d.settings || {});
+    delete d.settings.rounds;
+    if (typeof d.seenDedica !== 'boolean') d.seenDedica = false;
+  },
+  save() { if (TEST) return; try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} }
+};
+
+// partita in corso: salvata a ogni turno, così una telefonata o la chiusura del browser non la fanno perdere
+const SaveGame = {
+  key: 'ruotaFausto.partita',
+  save(stage) {
+    if (TEST || !G || !P) return;
+    try {
+      localStorage.setItem(this.key, JSON.stringify({ v: 1, stage, ts: Date.now(),
+        G: { players: G.players, round: G.round, rounds: G.rounds, diff: G.diff, current: G.current, used: [...G.used],
+             gameUsed: [...G.gameUsed], lastCat: G.lastCat, jollyTaken: !!G.jollyTaken },
+        P: { text: P.text, cat: P.cat, title: P.title, info: P.info, shown: P.tiles.map(t => t.shown) }, angle: W.angle }));
+    } catch (e) {}
+  },
+  load() { try { const d = JSON.parse(localStorage.getItem(this.key)); return d && d.v === 1 ? d : null; } catch (e) { return null; } },
+  clear() { try { localStorage.removeItem(this.key); } catch (e) {} }
+};
+
+/* =====================================================================
+   SUONI (generati, nessun file esterno)
+   ===================================================================== */
+const Sound = {
+  ctx: null, on: true,
+  init() {
+    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; } }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(freq, dur, type = 'sine', vol = .2, when = 0, slideTo = null) {
+    if (!this.on || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + .03);
+    } catch (e) {}
+  },
+  tick() { this.tone(1900, .025, 'square', .045); },
+  pop() { this.tone(1150, .14, 'sine', .12); },
+  click() { this.tone(660, .05, 'sine', .08); },
+  ding() { this.tone(1320, .4, 'sine', .22); this.tone(1980, .25, 'sine', .07); },
+  buzz() { this.tone(150, .45, 'sawtooth', .13); this.tone(145, .45, 'square', .05); },
+  bankrupt() { this.tone(420, 1, 'sawtooth', .13, 0, 70); },
+  jolly() { [660, 880, 1100, 1320].forEach((f, i) => this.tone(f, .2, 'triangle', .16, i * .08)); },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .32, 'triangle', .2, i * .12)); this.tone(1047, .9, 'triangle', .14, .5); },
+  // nota "di ottone": dente di sega filtrato con un leggero attacco
+  brass(freq, when, dur, vol = .13, vib = 0) {
+    if (!this.on || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, t);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(freq * 2.5, t); f.frequency.linearRampToValueAtTime(freq * 5, t + .08);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .03);
+      g.gain.setValueAtTime(vol, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      if (vib) {   // vibrato: oscillatore lento che fa ondeggiare l'intonazione
+        const l = this.ctx.createOscillator(), lg = this.ctx.createGain();
+        l.frequency.value = 6; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05);
+      }
+      o.connect(f); f.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + .05);
+    } catch (e) {}
+  },
+  // spicchio d'argento: arpeggio scintillante che sale
+  jingleSilver() {
+    [1319, 1661, 1976, 2637, 3322].forEach((f, i) => { this.tone(f, .5, 'sine', .14, i * .07); this.tone(f * 2, .25, 'sine', .03, i * .07 + .02); });
+    [2637, 3136, 3951].forEach((f, i) => this.tone(f, .9, 'triangle', .06, .42 + i * .05));
+  },
+  // Jolly: motivetto saltellante
+  jingleJolly() {
+    [[784, 0], [988, .11], [1175, .22], [988, .33], [1175, .44], [1568, .58]].forEach(([f, w], i) =>
+      this.tone(f, i === 5 ? .45 : .13, 'square', .07, w));
+    this.tone(392, .5, 'triangle', .12, .58);
+  },
+  // colpo di rullante/piatto: rumore bianco filtrato
+  noise(when, dur, vol = .12, freq = 1800) {
+    if (!this.on || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + when, n = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = buf.getChannelData(0);
+      for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
+      const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      s.buffer = buf; f.type = 'highpass'; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      s.connect(f); f.connect(g); g.connect(this.ctx.destination); s.start(t); s.stop(t + dur + .02);
+    } catch (e) {}
+  },
+  // tabellone risolto: fanfara energica (terzina, salita, accordo pieno con rullata e piatto)
+  jingleWin() {
+    const b = (f, w, d, v = .17) => this.brass(f, w, d, v);
+    [[392, 0], [392, .08], [392, .16]].forEach(([f, w]) => b(f, w, .07, .15));
+    b(523, .25, .14); b(659, .4, .1); b(784, .51, .1); b(1047, .62, .16);
+    b(784, .8, .1); b(1047, .91, 1.1, .19);
+    [523, 659, 784].forEach(f => b(f, .91, 1.1, .1));
+    b(262, .91, 1.1, .12);
+    [0, .08, .16, .25, .51, .62].forEach(w => this.noise(w, .05, .06, 3000));
+    for (let k = 0; k < 6; k++) this.noise(.66 + k * .04, .04, .05 + k * .01, 2500);
+    this.noise(.91, 1.2, .1, 5000);
+    this.tone(2093, .9, 'sine', .05, .95);
+  },
+  // Passa e Bancarotta: il classico "wah wah wah waaah" che scende
+  jingleBad() {
+    [[392, 0, .28], [370, .32, .28], [349, .64, .28], [330, .96, .9]].forEach(([f, w, d], i) => this.brass(f, w, d, .14, i === 3 ? 9 : 0));
+  }
+};
+
+/* =====================================================================
+   STATO DI GIOCO
+   ===================================================================== */
+let G = null;   // partita
+let P = null;   // frase in gioco
+const BOARD = { cols: PHONE_COLS };
+const W = { angle: 0, size: 0 };
+
+const PROFILES = {
+  dante: { acc: .64, thr: .60, risk: .04, vowel: .35, think: 1000,
+    say: { letter: ['La {L}, se m\'è concesso.', 'Direi la {L}.', 'Mi affido alla {L}.'],
+           vowel: ['Compro una vocale: la {L}.', 'Una vocale, prego: la {L}.'],
+           solve: ['Ho visto la luce: voglio risolvere!', 'Credo di saperla. Risolvo.'],
+           wrong: ['Ahimè, ho errato.', 'Non era questa la diritta via…'],
+           spin: ['Giro la ruota, con giudizio.', 'Vediamo cosa dice la fortuna.'] } },
+  boccaccio: { acc: .54, thr: .50, risk: .30, vowel: .18, think: 750,
+    say: { letter: ['Una bella {L}!', 'Ci metto la {L}, e via!', 'La {L}, scommettiamo?'],
+           vowel: ['Vocale! La {L}.', 'Mi compro la {L}!'],
+           solve: ['Ce l\'ho! Risolvo!', 'Facile, la so!'],
+           wrong: ['Ops… ci ho provato!', 'Ehm, forse no.'],
+           spin: ['Gira, gira!', 'Forza ruota!'] } }
+};
+const DIFF = { facile: { acc: -.15, thr: .10 }, normale: { acc: 0, thr: 0 }, difficile: { acc: .15, thr: -.08 } };
+
+const SEGMENTS = [
+  {t:'ARGENTO'},{t:'BANCAROTTA'},{v:300},{v:600},{v:200},{v:500},{t:'PASSA'},{v:800},
+  {v:400},{v:100},{v:700},{t:'JOLLY',v:500},{v:300},{v:900},{v:200},{t:'BANCAROTTA'},
+  {v:600},{v:400},{t:'PASSA'},{v:500},{v:100},{v:800},{v:300},{v:700}
+];
+const SILVER_IDX = 0, JOLLY_IDX = 11;
+// spicchio effettivo: il Jolly, una volta preso, diventa 500 € fino alla fine della manche
+const effSeg = i => (i === JOLLY_IDX && G && G.jollyTaken) ? { v: 500 } : SEGMENTS[i];
+const SEG_COLORS = ['#ec8f95', '#f6b47a', '#8fd3c7', '#a99be6', '#ffd27a', '#7ab8f0'];
+// spicchio d'argento: 1.000 € per il numero della manche (1, 2, 4, 5 → fino a 5.000 €)
+const silverValue = () => 1000 * Math.min(Math.max(G ? G.round : 1, 1), ROUNDS);
+// fisica della ruota: frenata costante, quasi senza casualità, così si può provare a mirare
+const MIN_TURNS = 1.5, MAX_TURNS = 4, DECEL = 1.3, SPIN_NOISE = .015, POWER_PERIOD = 1100;
+
+const cur = () => G.players[G.current];
+const isSolving = ph => ph === 'solve' || ph === 'final-solve' || ph === 'rapid-solve';
+const hiddenTiles = () => P.tiles.filter(t => t.letter && !t.shown);
+const hiddenCons = () => hiddenTiles().filter(t => !isVowel(t.b));
+const hiddenVows = () => hiddenTiles().filter(t => isVowel(t.b));
+const revealedFrac = () => { const L = P.tiles.filter(t => t.letter); return L.filter(t => t.shown).length / L.length; };
+const setMsg = html => { $('#msg').innerHTML = `<span>${html}</span>`; };
+
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+function showPane(name) {
+  for (const id of ['actions', 'wheel', 'keys', 'rapid']) $('#p-' + id).classList.toggle('show', id === name);
+  if (name === 'wheel') sizeWheel();
+}
+
+/* =====================================================================
+   TABELLONE
+   ===================================================================== */
+function makePuzzle(ph) {
+  const tiles = [...ph.text].filter(ch => ch !== ' ').map((ch, i) => ({
+    i, ch, b: base(ch), letter: isLetter(ch), shown: !isLetter(ch), lit: false, typed: null, el: null }));
+  return { text: ph.text, cat: ph.cat, title: ph.title, info: ph.info, tiles };
+}
+
+function fitBoard() {
+  const wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
+  const cols = wide ? 14 : PHONE_COLS;   // sul telefono 11 colonne: tutte le frasi sono controllate su 11
+  const wrap = $('#board-wrap');
+  const Wd = wrap.clientWidth;
+  if (Wd < 50) return;
+  const gap = 2, pad = 3 * 2 + 4;
+  let tile = Math.floor((Wd - pad - gap * (cols - 1)) / cols);
+  const hCap = window.innerHeight * (wide ? .5 : (window.innerHeight < 800 ? .26 : .3));
+  const maxH = Math.floor((hCap - pad - gap * (ROWS - 1)) / ROWS);   // altezza massima di una casella
+  tile = Math.max(16, Math.min(tile, Math.floor(maxH / 1.15), 64));
+  const tileH = Math.max(Math.round(tile * 1.15), Math.min(Math.round(tile * 1.45), maxH));
+  const font = Math.round(Math.min(tile * .82, tileH * .62));
+  const rs = document.documentElement.style;
+  rs.setProperty('--tile', tile + 'px'); rs.setProperty('--tileh', tileH + 'px'); rs.setProperty('--tilef', font + 'px');
+  if (cols !== BOARD.cols) { BOARD.cols = cols; if (P && G) renderBoard(); }
+}
+
+function renderBoard() {
+  const cols = BOARD.cols, board = $('#board');
+  board.style.gridTemplateColumns = `repeat(${cols}, var(--tile))`;
+  board.innerHTML = '';
+  const cells = [];
+  for (let k = 0; k < ROWS * cols; k++) { const d = document.createElement('div'); d.className = 'cell'; board.appendChild(d); cells.push(d); }
+  const pos = computeLayout(P.text, cols, ROWS);
+  P.tiles.forEach((t, k) => {
+    const cell = cells[pos[k].r * cols + pos[k].c];
+    t.el = cell; cell.onclick = () => onTileTap(t.i); paintTile(t);
+  });
+}
+
+function paintTile(t, anim) {
+  const el = t.el; if (!el) return;
+  let cls = 'cell slot', txt = '';
+  if (!t.letter) { txt = t.ch; }
+  else if (t.shown) { txt = t.ch; if (anim) cls += ' reveal'; }
+  else if (t.flashOn) { cls += ' flash'; txt = t.ch; }
+  else if (t.lit) cls += ' lit';
+  else if (t.typed) { cls += ' typed'; txt = t.typed; }
+  if (G && G.solve && isSolving(G.phase) && !t.shown && G.solve.order[G.solve.pos] === t.i) cls += ' cursor';
+  el.className = cls; el.textContent = txt;
+}
+const paintAll = () => P.tiles.forEach(t => paintTile(t));
+
+async function revealTiles(ts) {
+  for (const t of ts) { t.lit = true; paintTile(t); Sound.ding(); await sleep(T(420)); }
+  await sleep(T(250));
+  for (const t of ts) { t.lit = false; t.shown = true; paintTile(t, true); }
+}
+
+/* =====================================================================
+   GIOCATORI
+   ===================================================================== */
+function setupPlayers() {
+  const s = Store.data.settings;
+  let ps;
+  if (TEST) ps = [{ name: 'Dante A', cpu: true, prof: 'dante' }, { name: 'Dante B', cpu: true, prof: 'dante' }, { name: 'Boccaccio', cpu: true, prof: 'boccaccio' }];
+  else if (s.p2 === 'umano') ps = [{ name: s.name || NOME_TITOLO, cpu: false }, { name: s.p2name || 'Giocatore 2', cpu: false }, { name: 'Dante', cpu: true, prof: 'dante' }];
+  else ps = [{ name: s.name || NOME_TITOLO, cpu: false }, { name: 'Dante', cpu: true, prof: 'dante' }, { name: 'Boccaccio', cpu: true, prof: 'boccaccio' }];
+  // round = parziale della manche, total = totale in cassaforte
+  return ps.map(p => Object.assign(p, { round: 0, total: 0, jolly: 0 }));
+}
+
+function renderPlayers() {
+  const box = $('#players'); box.innerHTML = '';
+  G.players.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'pl' + (i === G.current ? ' active' : '');
+    d.innerHTML = `<div class="nm">${p.jolly ? `<span class="jl">★${p.jolly > 1 ? p.jolly : ''}</span> ` : ''}${esc(p.name)}</div>` +
+      `<div class="rd">${fmt(p.round)}</div><div class="tt">Totale ${fmt(p.total)}</div>`;
+    box.appendChild(d);
+  });
+}
+
+/* =====================================================================
+   RUOTA
+   ===================================================================== */
+function segIndexAt(a) {
+  const seg = 2 * Math.PI / SEGMENTS.length;
+  let th = (-a) % (2 * Math.PI); if (th < 0) th += 2 * Math.PI;
+  return Math.floor(th / seg) % SEGMENTS.length;
+}
+function segLabel(s) {
+  if (s.t === 'ARGENTO') return fmt(silverValue());
+  if (s.t === 'JOLLY') return '★ JOLLY';
+  return s.t || fmt(s.v);
+}
+function segPath(ctx, r, i) {
+  const a = 2 * Math.PI / SEGMENTS.length, st = -Math.PI / 2 + i * a;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, st, st + a); ctx.closePath();
+  return { st, a, mid: st + a / 2 };
+}
+// argento "catarifrangente": base metallica + trama di piccoli prismi
+function drawSilver(ctx, i, r) {
+  ctx.save();
+  const { mid } = segPath(ctx, r, i); ctx.clip();
+  const nx = -Math.sin(mid) * r * .3, ny = Math.cos(mid) * r * .3;
+  const g = ctx.createLinearGradient(-nx, -ny, nx, ny);
+  g.addColorStop(0, '#68707c'); g.addColorStop(.25, '#c6ccd5'); g.addColorStop(.5, '#ffffff');
+  g.addColorStop(.75, '#b3bac4'); g.addColorStop(1, '#646b77');
+  ctx.fillStyle = g; ctx.fillRect(-r, -r, 2 * r, 2 * r);
+  const step = Math.max(5, r * .05);
+  for (let y = -r; y < r; y += step) for (let x = -r; x < r; x += step) {
+    const k = ((Math.round(x / step) + Math.round(y / step)) % 2 + 2) % 2;
+    ctx.fillStyle = k ? 'rgba(255,255,255,.55)' : 'rgba(70,80,98,.32)';
+    ctx.beginPath(); ctx.moveTo(x + step / 2, y); ctx.lineTo(x + step, y + step / 2);
+    ctx.lineTo(x + step / 2, y + step); ctx.lineTo(x, y + step / 2); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawWheel() {
+  const c = $('#wheel'), S = W.size, dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(S * dpr); c.height = Math.round(S * dpr); c.style.width = S + 'px'; c.style.height = S + 'px';
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = S / 2, n = SEGMENTS.length, a = 2 * Math.PI / n;
+  ctx.translate(R, R);
+  ctx.beginPath(); ctx.arc(0, 0, R - 1, 0, 2 * Math.PI); ctx.fillStyle = '#ffd27a'; ctx.fill();
+  const r = R - 7;
+  SEGMENTS.forEach((s0, i) => {
+    const s = effSeg(i);
+    const { st } = segPath(ctx, r, i);
+    let fill = SEG_COLORS[i % SEG_COLORS.length], txt = '#1c1a2e';
+    if (s.t === 'BANCAROTTA') { fill = '#111'; txt = '#fff'; }
+    else if (s.t === 'PASSA') { fill = '#f4f1ea'; }
+    else if (s.t === 'JOLLY') { fill = '#2f8f5b'; txt = '#fff'; }
+    if (s.t === 'ARGENTO') { drawSilver(ctx, i, r); segPath(ctx, r, i); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke(); }
+    else { ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    ctx.save(); ctx.rotate(st + a / 2); ctx.fillStyle = txt; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    let label, fs;
+    if (s.t === 'ARGENTO') { ctx.restore(); return; }
+    else if (s.t === 'JOLLY') { label = '★ JOLLY'; fs = Math.max(9, S * .038); }
+    else if (s.t) { label = s.t; fs = Math.max(9, S * .034); }
+    else { label = String(s.v); fs = Math.max(11, S * .058); }
+    ctx.font = `${s.t === 'ARGENTO' ? 900 : 800} ${fs}px "Segoe UI",Roboto,Arial,sans-serif`;
+    ctx.fillText(label, r - 12, 0); ctx.restore();
+  });
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + i * a;
+    ctx.beginPath(); ctx.arc(Math.cos(ang) * (r - 3), Math.sin(ang) * (r - 3), Math.max(2, S * .009), 0, 2 * Math.PI);
+    ctx.fillStyle = '#fff'; ctx.fill();
+  }
+}
+function applyWheel() {
+  const tr = `rotate(${W.angle}rad)`;
+  $('#wheel').style.transform = tr; $('#glint').style.transform = tr;
+}
+function sizeWheel() {
+  const pane = $('#p-wheel'); if (!pane.classList.contains('show')) return;
+  const S = Math.floor(Math.max(170, Math.min(pane.clientWidth - 12, pane.clientHeight - 96, 520)));
+  if (S !== W.size || W.dirty) {
+    W.size = S; W.dirty = false; drawWheel();
+    const gl = $('#glint'), dpr = window.devicePixelRatio || 1;
+    gl.width = Math.round(S * dpr); gl.height = Math.round(S * dpr); gl.style.width = S + 'px'; gl.style.height = S + 'px';
+  }
+  applyWheel(); startGlint();
+}
+// riflesso sullo spicchio d'argento: si accende quando passa sotto la "luce" e ha una banda che scorre
+function drawGlint(now) {
+  const c = $('#glint'), S = W.size; if (!S) return;
+  const ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, S, S);
+  const R = S / 2, r = R - 7;
+  ctx.save(); ctx.translate(R, R);
+  const { mid } = segPath(ctx, r, SILVER_IDX); ctx.clip();
+  const k = Math.pow(Math.max(0, Math.cos(mid + W.angle + Math.PI * .62)), 6);
+  ctx.fillStyle = `rgba(255,255,255,${(.06 + .5 * k).toFixed(3)})`; ctx.fillRect(-R, -R, S, S);
+  const pos = ((now / 1300) % 1.8) - .4, cl = v => Math.min(1, Math.max(0, v));
+  const ux = Math.cos(mid), uy = Math.sin(mid);
+  const g = ctx.createLinearGradient(ux * r * .2, uy * r * .2, ux * r, uy * r);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(cl(pos - .12), 'rgba(255,255,255,0)');
+  g.addColorStop(cl(pos), 'rgba(255,255,255,.8)'); g.addColorStop(cl(pos + .12), 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(-R, -R, S, S);
+  ctx.restore();
+  // cifra dello spicchio d'argento, sopra il riflesso
+  ctx.save(); ctx.translate(R, R); ctx.rotate(mid);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.font = `900 ${Math.max(12, S * .064)}px "Segoe UI",Roboto,Arial,sans-serif`;
+  ctx.lineWidth = Math.max(2, S * .008); ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  ctx.strokeText(String(silverValue()), r - 12, 0);
+  ctx.fillStyle = '#1b2233'; ctx.fillText(String(silverValue()), r - 12, 0);
+  ctx.restore();
+}
+function startGlint() {
+  if (W.glintOn) return; W.glintOn = true;
+  const loop = now => {
+    if (!$('#p-wheel').classList.contains('show') || !$('#game').classList.contains('active')) { W.glintOn = false; return; }
+    drawGlint(now); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function setHub(text) {
+  const hub = $('#hub'); hub.textContent = text;
+  hub.style.fontSize = Math.max(10, W.size * (text.length > 7 ? .042 : .06)) + 'px';
+}
+function flap() { const p = $('#pointer'); p.classList.add('flap'); setTimeout(() => p.classList.remove('flap'), 60); }
+
+// power 0..1 → da MIN_TURNS a MAX_TURNS giri; frenata costante: angolo = totale × (1 − (1−u)²)
+function spinWheel(power, dir, scale = SPEED) {
+  return new Promise(res => {
+    const total = (MIN_TURNS + power * (MAX_TURNS - MIN_TURNS)) * 2 * Math.PI * (1 + (Math.random() * 2 - 1) * SPIN_NOISE);
+    const physSec = Math.sqrt(2 * DECEL * total) / DECEL;
+    const dur = Math.max(TEST ? 20 : 0, physSec * 1000 * scale);
+    const a0 = W.angle, t0 = performance.now(), tok = GAME_TOKEN;
+    let last = segIndexAt(a0);
+    const step = now => {
+      if (tok !== GAME_TOKEN) return;
+      const t = Math.min(1, (now - t0) / dur), e = 1 - (1 - t) * (1 - t);
+      W.angle = a0 + dir * total * e; applyWheel();
+      const s = segIndexAt(W.angle);
+      if (s !== last) { last = s; Sound.tick(); flap(); }
+      if (t < 1) requestAnimationFrame(step); else res(effSeg(s));
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function setupWheelDrag() {
+  const c = $('#wheel'); let drag = null;
+  const angOf = e => { const r = c.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
+  c.addEventListener('pointerdown', e => {
+    if (!G || G.phase !== 'spin') return;
+    Sound.init(); c.setPointerCapture(e.pointerId);
+    drag = { last: angOf(e), start: W.angle, samples: [{ t: performance.now(), a: W.angle }], seg: segIndexAt(W.angle) };
+  });
+  c.addEventListener('pointermove', e => {
+    if (!drag || !G || G.phase !== 'spin') return;
+    const a = angOf(e); let d = a - drag.last;
+    if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+    drag.last = a; W.angle += d; applyWheel();
+    const s = segIndexAt(W.angle); if (s !== drag.seg) { drag.seg = s; Sound.tick(); flap(); }
+    const now = performance.now(); drag.samples.push({ t: now, a: W.angle });
+    while (drag.samples.length > 2 && now - drag.samples[0].t > 120) drag.samples.shift();
+  });
+  const end = () => {
+    if (!drag) return; const sm = drag.samples, start = drag.start; drag = null;
+    if (!G || G.phase !== 'spin') return;
+    const now = performance.now(), f = sm[0], l = sm[sm.length - 1];
+    const w = (l.a - f.a) / Math.max(1, l.t - f.t) * 1000;   // radianti al secondo
+    if (now - l.t > 150 || Math.abs(w) < 3) {
+      // spinta troppo debole: la ruota torna dov'era, non si può posizionare a mano
+      setMsg('Spinta troppo debole! Lancia la ruota con decisione, oppure tieni premuto <b>GIRA</b>');
+      snapBack(start); return;
+    }
+    humanSpin(Math.min(1, (Math.abs(w) - 3) / 22), Math.sign(w));
+  };
+  const snapBack = to => {
+    const from = W.angle, t0 = performance.now();
+    const st = now => {
+      if (drag || !G || G.phase !== 'spin') return;
+      const t = Math.min(1, (now - t0) / 280);
+      W.angle = from + (to - from) * (1 - Math.pow(1 - t, 3)); applyWheel();
+      if (t < 1) requestAnimationFrame(st);
+    };
+    requestAnimationFrame(st);
+  };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+
+/* =====================================================================
+   TASTIERA
+   ===================================================================== */
+function buildKeys() {
+  const box = $('#keys'); box.innerHTML = '';
+  for (const row of ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']) {
+    const r = document.createElement('div'); r.className = 'krow';
+    for (const L of row) {
+      const b = document.createElement('button');
+      b.className = 'key' + (isVowel(L) ? ' vow' : ''); b.textContent = L; b.dataset.k = L;
+      b.addEventListener('click', () => onKey(L)); r.appendChild(b);
+    }
+    box.appendChild(r);
+  }
+}
+function finalCounts() { const c = G.finalPicks.filter(x => !isVowel(x)).length; return { c, v: G.finalPicks.length - c }; }
+
+// la tastiera è sempre completa: le lettere già chiamate NON vengono segnate (bisogna ricordarsele)
+function renderKeys() {
+  const ph = G.phase;
+  document.querySelectorAll('.key').forEach(b => {
+    const L = b.dataset.k;
+    let en = true;
+    if (ph === 'consonant') en = !isVowel(L);
+    else if (ph === 'vowel') en = isVowel(L);
+    else if (ph === 'final-pick') en = finalCounts().c < 4 ? !isVowel(L) : isVowel(L);
+    b.disabled = !en;
+  });
+  renderExtra();
+}
+function renderExtra() {
+  const x = $('#kextra'); x.innerHTML = ''; const ph = G.phase;
+  const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = 'kx ' + cls; b.textContent = label; b.addEventListener('click', fn); x.appendChild(b); };
+  if (ph === 'solve') { btn('⌫', 'kx-back', solveBack); btn('Annulla', 'kx-cancel', solveCancel); btn('Conferma', 'kx-ok', solveConfirm); }
+  else if (ph === 'final-solve' || ph === 'rapid-solve') { btn('⌫', 'kx-back', solveBack); btn('Conferma', 'kx-ok', solveConfirm); }
+}
+function flashKey(L) { const b = document.querySelector(`.key[data-k="${L}"]`); if (!b) return; b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 550); }
+
+function onKey(L) {
+  if (!G || performance.now() < (G.keyLockUntil || 0)) return;
+  Sound.init(); const ph = G.phase;
+  if (ph === 'consonant' && !isVowel(L)) { G.phase = 'busy'; Sound.click(); callLetter(L, 'C'); }
+  else if (ph === 'vowel' && isVowel(L)) { G.phase = 'busy'; Sound.click(); callLetter(L, 'V'); }
+  else if (isSolving(ph)) { Sound.click(); solveType(L); }
+  else if (ph === 'final-pick') {
+    if (G.finalPicks.includes(L)) { setMsg(`Hai già scelto la <b>${L}</b>`); return; }
+    const { c } = finalCounts();
+    if ((c < 4 && !isVowel(L)) || (c >= 4 && isVowel(L))) finalPick(L);
+  }
+}
+
+/* =====================================================================
+   SVOLGIMENTO DEL TURNO
+   ===================================================================== */
+function startTurn() {
+  if (++G.turns > 800) { console.error('Troppi turni: possibile ciclo'); return; }
+  SaveGame.save('turn');
+  renderPlayers();
+  const p = cur();
+  if (p.cpu) cpuTurn(p); else humanTurn(p);
+}
+const continueTurn = startTurn;
+function nextPlayer() { G.current = (G.current + 1) % G.players.length; startTurn(); }
+// Jolly: si vince indovinando una consonante sullo spicchio Jolly, dura finché non lo si usa.
+// Salva da Passa, Bancarotta, lettera sbagliata o già chiamata, soluzione sbagliata. Al giocatore si chiede sempre.
+async function askJolly(p, reason) {
+  if (!p.jolly) return false;
+  let use;
+  if (p.cpu) {
+    use = reason === 'bancarotta' ? p.round + p.total >= 700 : (p.round >= 1500 || revealedFrac() > .55);
+    await sleep(T(700));
+  } else {
+    const what = reason === 'bancarotta'
+      ? `Salvi il parziale (<b>${fmt(p.round)}</b>) e il totale (<b>${fmt(p.total)}</b>) e continui a giocare.`
+      : 'Continui a giocare invece di passare il turno.';
+    const i = await overlay({ title: 'Vuoi usare il Jolly?', html: `<p>${what}</p><p>Se non lo usi, lo tieni per dopo.</p>`,
+      buttons: [{ label: 'Sì, uso il Jolly', primary: true }, { label: 'No, lo tengo' }] });
+    use = i === 0;
+  }
+  if (!use) {
+    if (p.cpu) { setMsg(`<b>${esc(p.name)}</b> tiene il Jolly per dopo`); await sleep(T(1300)); }
+    return false;
+  }
+  p.jolly--; renderPlayers(); Sound.jolly();
+  setMsg(`<b>${esc(p.name)}</b> usa il Jolly e continua!`);
+  await sleep(T(1500)); return true;
+}
+async function loseTurn(p, reason = 'errore') { if (await askJolly(p, reason)) return continueTurn(); nextPlayer(); }
+
+function humanTurn(p) {
+  setMsg(`Tocca a <b>${esc(p.name)}</b>: gira, compra una vocale o risolvi`);
+  showActions();
+}
+function showActions() {
+  const p = cur(), canSpin = hiddenCons().length > 0, hv = hiddenVows().length > 0;
+  $('#b-spin').disabled = !canSpin;
+  $('#b-spin small').textContent = canSpin ? '' : 'restano solo vocali';
+  $('#b-vow').disabled = !(hv && p.round >= VOWEL_COST);
+  $('#b-vow small').textContent = !hv ? 'non ci sono più vocali' : (p.round < VOWEL_COST ? `servono ${fmt(VOWEL_COST)}` : `costa ${fmt(VOWEL_COST)}`);
+  G.phase = 'actions'; showPane('actions');
+}
+
+async function humanSpin(power, dir = 1) {
+  G.phase = 'spinning'; $('#b-dospin').disabled = true; $('#b-wback').disabled = true;
+  setMsg('La ruota gira…');
+  const seg = await spinWheel(power, dir || 1, 1);   // i giri del giocatore hanno sempre la stessa fisica
+  afterSpin(seg);
+}
+// pulsante GIRA: tenendolo premuto la forza sale e scende; quando lo lasci, quella è la spinta
+const Charge = { on: false, t0: 0 };
+const powerAt = ms => { const x = (ms / POWER_PERIOD) % 2; return x < 1 ? x : 2 - x; };
+function chargeStart() {
+  if (!G || G.phase !== 'spin' || Charge.on) return;
+  Sound.init(); Charge.on = true; Charge.t0 = performance.now();
+  const b = $('#b-dospin'); b.classList.add('charging'); b.querySelector('.lbl').textContent = 'LASCIA!';
+  const loop = () => {
+    if (!Charge.on) return;
+    b.style.setProperty('--pow', (powerAt(performance.now() - Charge.t0) * 100).toFixed(1) + '%');
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+function chargeEnd() {
+  if (!Charge.on) return;
+  Charge.on = false;
+  const p = powerAt(performance.now() - Charge.t0), b = $('#b-dospin');
+  b.style.setProperty('--pow', (p * 100).toFixed(1) + '%');
+  b.classList.remove('charging'); b.querySelector('.lbl').textContent = 'GIRA';
+  if (G && G.phase === 'spin') humanSpin(p, 1);
+}
+async function afterSpin(seg) {
+  setHub(segLabel(seg));
+  await sleep(T(900));
+  handleSegment(seg);
+}
+async function handleSegment(seg) {
+  const p = cur();
+  G.jollySeg = false;
+  if (seg.t === 'BANCAROTTA') {
+    Sound.jingleBad(); setMsg(`<b>Bancarotta!</b>`);
+    await sleep(T(1200));
+    if (await askJolly(p, 'bancarotta')) return continueTurn();
+    // la Bancarotta azzera il parziale e anche il totale accumulato
+    const lost = p.round + p.total; p.round = 0; p.total = 0; renderPlayers();
+    setMsg(`<b>Bancarotta!</b> ${esc(p.name)} perde tutto: ${fmt(lost)}`);
+    await sleep(T(1700)); return nextPlayer();
+  }
+  if (seg.t === 'PASSA') { Sound.jingleBad(); setMsg('<b>Passa!</b> Il turno va avanti'); await sleep(T(1300)); return loseTurn(p, 'passa'); }
+  G.jollySeg = seg.t === 'JOLLY';
+  G.value = seg.t === 'ARGENTO' ? silverValue() : (G.jollySeg ? 0 : seg.v);   // il Jolly non dà soldi
+  if (seg.t === 'ARGENTO') Sound.jingleSilver();
+  else if (G.jollySeg) Sound.jingleJolly();
+  if (p.cpu) return cpuConsonant(p);
+  G.phase = 'consonant'; showPane('keys'); renderKeys();
+  if (seg.t === 'ARGENTO') setMsg(`<b>Spicchio d'argento: ${fmt(G.value)}</b>! Scegli una consonante`);
+  else if (G.jollySeg) setMsg('<b>Jolly!</b> Indovina una consonante per prenderlo (non vale soldi)');
+  else setMsg(`<b>${fmt(G.value)}</b>! Scegli una consonante`);
+}
+
+async function callLetter(L, kind) {
+  const p = cur();
+  flashKey(L);
+  if (G.used.has(L)) {
+    Sound.buzz(); setMsg(`La <b>${L}</b> è già stata chiamata!`);
+    await sleep(T(1800)); return loseTurn(p, 'errore');
+  }
+  G.used.add(L);
+  const ts = P.tiles.filter(t => t.letter && !t.shown && t.b === L);
+  if (!ts.length) {
+    Sound.buzz(); setMsg(`Nessuna <b>${L}</b>!`);
+    await sleep(T(1500)); return loseTurn(p, 'errore');
+  }
+  await revealTiles(ts);
+  const n = ts.length, what = n === 1 ? `C'è una <b>${L}</b>` : `Ci sono ${n} <b>${L}</b>`;
+  if (kind === 'C') {
+    if (G.jollySeg) {
+      p.jolly++; G.jollyTaken = true; W.dirty = true; Sound.jolly(); renderPlayers();
+      setMsg(`${what}! &nbsp;★ <b>${esc(p.name)} prende il Jolly</b>`);
+    } else {
+      const gain = G.value * n; p.round += gain; renderPlayers();
+      setMsg(`${what}! &nbsp;+${fmt(gain)}`);
+    }
+  }
+  else setMsg(what + '.');
+  G.jollySeg = false;
+  await sleep(T(1200));
+  if (!hiddenTiles().length) return roundWon(p);
+  continueTurn();
+}
+
+/* ---------- Risolvere ---------- */
+function enterSolve(mode) {
+  G.solve = { order: P.tiles.filter(t => t.letter && !t.shown).map(t => t.i), pos: 0 };
+  P.tiles.forEach(t => t.typed = null);
+  G.phase = mode === 'final' ? 'final-solve' : mode === 'rapid' ? 'rapid-solve' : 'solve';
+  showPane('keys'); renderKeys(); paintAll();
+}
+function solveType(L) {
+  const s = G.solve; if (!s || s.pos >= s.order.length) return;
+  P.tiles[s.order[s.pos]].typed = L;
+  let nx = -1;
+  for (let k = s.pos + 1; k < s.order.length; k++) if (!P.tiles[s.order[k]].typed) { nx = k; break; }
+  if (nx < 0) for (let k = 0; k < s.order.length; k++) if (!P.tiles[s.order[k]].typed) { nx = k; break; }
+  s.pos = nx < 0 ? s.order.length : nx; paintAll();
+}
+function solveBack() {
+  const s = G.solve; if (!s) return;
+  let k = s.pos >= s.order.length ? s.order.length - 1 : s.pos;
+  if (k >= 0 && !P.tiles[s.order[k]].typed) k--;
+  if (k < 0) return;
+  P.tiles[s.order[k]].typed = null; s.pos = k; paintAll();
+}
+function onTileTap(i) {
+  if (!G || !isSolving(G.phase)) return;
+  const k = G.solve.order.indexOf(i); if (k >= 0) { G.solve.pos = k; paintAll(); }
+}
+function solveCancel() {
+  if (G.phase !== 'solve') return;
+  P.tiles.forEach(t => t.typed = null); G.solve = null; paintAll(); humanTurn(cur());
+}
+async function solveConfirm() {
+  if (!isSolving(G.phase)) return;
+  const s = G.solve;
+  if (s.order.some(i => !P.tiles[i].typed)) { Sound.buzz(); setMsg('Mancano ancora delle lettere'); return; }
+  const ok = s.order.every(i => P.tiles[i].typed === P.tiles[i].b);
+  const mode = G.phase;
+  G.phase = 'busy';
+  if (mode === 'final-solve') return finalResult(ok, ok ? '' : 'sbagliata');   // nel gioco finale si ha un solo tentativo
+  if (mode === 'rapid-solve') return ok ? roundWon(cur()) : rapidHumanWrong(cur(), false);
+  P.tiles.forEach(t => t.typed = null); G.solve = null;
+  if (ok) return roundWon(cur());
+  Sound.buzz(); paintAll(); setMsg('Non è la soluzione giusta!');
+  await sleep(T(1600)); loseTurn(cur());
+}
+
+/* =====================================================================
+   COMPUTER
+   ===================================================================== */
+function prof(p) {
+  const b = PROFILES[p.prof], d = DIFF[G.diff] || DIFF.normale;
+  return Object.assign({}, b, { acc: Math.min(.95, Math.max(.1, b.acc + d.acc)), thr: b.thr + d.thr });
+}
+function say(p, key, L) { setMsg(`<b>${esc(p.name)}</b>: «${esc(rnd(prof(p).say[key]).replace('{L}', L || ''))}»`); }
+function chooseLetter(pool, acc) {
+  const inP = pool.filter(L => P.tiles.some(t => t.letter && !t.shown && t.b === L));
+  const cands = (inP.length && Math.random() < acc) ? inP : pool;
+  let sum = 0; for (const L of cands) sum += FREQ[L] || .05;
+  let r = Math.random() * sum;
+  for (const L of cands) { r -= FREQ[L] || .05; if (r <= 0) return L; }
+  return cands[cands.length - 1];
+}
+
+async function cpuTurn(p) {
+  G.phase = 'busy'; const pr = prof(p);
+  showPane('keys'); renderKeys(); setMsg(`Tocca a <b>${esc(p.name)}</b>…`);
+  await sleep(T(pr.think));
+  const hid = hiddenTiles().length, frac = revealedFrac();
+  const canSpin = hiddenCons().length > 0, canVow = p.round >= VOWEL_COST && hiddenVows().length > 0;
+  // probabilità di "riconoscere" la frase: cresce con la parte scoperta, soglia diversa per carattere
+  const knowP = hid <= 2 ? 1 : (frac < .2 ? 0 : 1 / (1 + Math.exp(-14 * (frac - pr.thr))));
+  if (Math.random() < knowP || (!canSpin && !canVow)) return cpuSolve(p, true);
+  if (frac > pr.thr - .2 && Math.random() < pr.risk * .4) return cpuSolve(p, false);
+  if (canVow && (!canSpin || Math.random() < pr.vowel)) return cpuVowel(p);
+  if (canSpin) return cpuSpin(p);
+  return cpuSolve(p, true);
+}
+async function cpuSpin(p) {
+  say(p, 'spin'); showPane('wheel'); setHub('');
+  document.querySelector('.wheel-row').style.visibility = 'hidden';
+  await sleep(T(600));
+  G.phase = 'spinning';
+  const seg = await spinWheel(Math.random(), 1);
+  afterSpin(seg);
+}
+async function cpuConsonant(p) {
+  G.phase = 'busy'; showPane('keys'); renderKeys();
+  setMsg(G.jollySeg ? `<b>Jolly</b> per <b>${esc(p.name)}</b>…` : `<b>${fmt(G.value)}</b> per <b>${esc(p.name)}</b>…`);
+  await sleep(T(prof(p).think));
+  const L = chooseLetter([...CONSONANTS].filter(x => !G.used.has(x)), prof(p).acc);
+  say(p, 'letter', L); await sleep(T(800));
+  callLetter(L, 'C');
+}
+async function cpuVowel(p) {
+  p.round -= VOWEL_COST; renderPlayers();
+  const L = chooseLetter([...VOWELS].filter(x => !G.used.has(x)), Math.min(.95, prof(p).acc + .2));
+  say(p, 'vowel', L); await sleep(T(1200));
+  callLetter(L, 'V');
+}
+async function cpuSolve(p, correct) {
+  say(p, 'solve'); await sleep(T(1400));
+  if (correct) return roundWon(p);
+  Sound.buzz(); say(p, 'wrong'); if (TEST) G.log.wrong++;
+  await sleep(T(1600)); loseTurn(p);
+}
+
+/* =====================================================================
+   MANCHE RAPIDA (la terza): niente ruota, le lettere compaiono da sole
+   ===================================================================== */
+// il ritmo della rapida è fisso (una lettera al secondo): non dipende dalla velocità del computer
+const RT = ms => TEST ? ms * SPEED : ms;
+function hideFlash(R) { if (R.flash) { R.flash.flashOn = false; paintTile(R.flash); R.flash = null; } }
+function renderRapid() {
+  const R = G.rapid, box = $('#rapid-btns'); box.innerHTML = '';
+  const humans = G.players.filter(p => !p.cpu);
+  humans.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'buzz' + (humans.length > 1 ? ' two' : '');
+    b.innerHTML = 'PRENOTO' + (humans.length > 1 ? `<small>${esc(p.name)}</small>` : '');
+    b.disabled = R.locked.has(p) || R.stopped || R.done;
+    b.addEventListener('click', () => rapidBuzz(p));
+    box.appendChild(b);
+  });
+  updateRapidInfo();
+}
+function updateRapidInfo() {
+  const R = G.rapid; if (!R) return;
+  const f = Math.round(revealedFrac() * 100);
+  $('#rapid-info').innerHTML = R.tick <= RAPID_FLASH
+    ? 'Le lettere per ora compaiono e spariscono…'
+    : `Lettere scoperte: <b>${f}%</b>` + (f >= RAPID_CPU_FROM * 100 ? ' · ora possono rispondere anche gli avversari!' : '');
+}
+async function rapidRound() {
+  const R = G.rapid = { tick: 0, locked: new Set(), stopped: false, done: false, flash: null, fullSince: 0 };
+  G.phase = 'rapid'; renderPlayers(); renderRapid(); showPane('rapid');
+  setMsg('Le lettere compaiono una alla volta: premi <b>PRENOTO</b> appena conosci la frase');
+  const alive = () => !R.done && G && G.rapid === R;
+  while (true) {
+    while (R.stopped && alive()) await sleep(150);
+    if (!alive()) return;
+    const hid = hiddenTiles();
+    if (!hid.length) {
+      // tabellone completo: rispondono i computer rimasti, altrimenti si aspetta un po' il giocatore
+      if (await rapidCpuTry(R, true)) continue;
+      if (!alive()) return;
+      if (!R.fullSince) R.fullSince = performance.now();
+      const humanFree = G.players.some(p => !p.cpu && !R.locked.has(p));
+      if (humanFree && performance.now() - R.fullSince < 15000 / (TEST ? 100 : 1)) { await sleep(300); continue; }
+      return rapidNobody(R);
+    }
+    R.tick++;
+    const pool = hid.length > 1 ? hid.filter(x => x !== R.last) : hid;
+    const t = rnd(pool); R.last = t;
+    if (R.tick <= RAPID_FLASH) {
+      t.flashOn = true; R.flash = t; paintTile(t); Sound.pop(); updateRapidInfo();
+      await sleep(RT(700));
+      if (R.flash === t) hideFlash(R);
+      if (!alive()) return;
+      await sleep(RT(300));
+    } else {
+      t.shown = true; paintTile(t, true); Sound.pop(); updateRapidInfo();
+      await sleep(RT(1000));
+    }
+    if (!alive()) return;
+    if (!R.stopped) await rapidCpuTry(R, false);
+  }
+}
+// gli avversari si prenotano solo quando è scoperto l'80% delle lettere (o a tabellone completo)
+async function rapidCpuTry(R, forced) {
+  if (!forced && revealedFrac() < RAPID_CPU_FROM) return false;
+  const cands = G.players.filter(p => p.cpu && !R.locked.has(p)).sort(() => Math.random() - .5);
+  const mult = { facile: .6, normale: 1, difficile: 1.5 }[G.diff] || 1;
+  for (const p of cands) {
+    const chance = (p.prof === 'dante' ? .28 : .38) * mult;
+    if (forced || Math.random() < chance) { await cpuRapidAnswer(R, p); return true; }
+  }
+  return false;
+}
+async function cpuRapidAnswer(R, p) {
+  R.stopped = true; hideFlash(R);
+  G.current = G.players.indexOf(p); renderPlayers(); renderRapid();
+  Sound.click(); setMsg(`<b>${esc(p.name)}</b> si prenota!`);
+  await sleep(T(1300));
+  const okP = (p.prof === 'dante' ? .9 : .75) + ({ facile: -.15, normale: 0, difficile: .08 }[G.diff] || 0);
+  if (Math.random() < okP) { say(p, 'solve'); await sleep(T(1000)); return roundWon(p); }
+  Sound.buzz(); say(p, 'wrong'); if (TEST) G.log.wrong++;
+  R.locked.add(p);
+  await sleep(T(1600));
+  return rapidResume(R);
+}
+function rapidBuzz(p) {
+  const R = G && G.rapid;
+  if (!R || R.done || R.stopped || G.phase !== 'rapid' || R.locked.has(p) || p.cpu) return;
+  R.stopped = true; hideFlash(R); Sound.init(); Sound.click();
+  G.current = G.players.indexOf(p); renderPlayers();
+  setMsg(`<b>${esc(p.name)}</b> si prenota: completa la frase!`);
+  enterSolve('rapid');
+  G.keyLockUntil = performance.now() + 500;   // evita che il tocco sul PRENOTO finisca su un tasto
+  startTimer(RAPID_ANSWER_SECS, () => { if (G.phase === 'rapid-solve') { G.phase = 'busy'; rapidHumanWrong(p, true); } });
+}
+async function rapidHumanWrong(p, timeout) {
+  const R = G.rapid; clearInterval(G.timer); restoreRoundLabel();
+  P.tiles.forEach(t => t.typed = null); G.solve = null; paintAll();
+  Sound.buzz(); setMsg(timeout ? 'Tempo scaduto!' : 'Non è la soluzione giusta!');
+  R.locked.add(p); G.phase = 'busy';
+  await sleep(T(1600));
+  setMsg(`<b>${esc(p.name)}</b> non può più prenotarsi per questo tabellone`);
+  await sleep(T(1500));
+  rapidResume(R);
+}
+function rapidResume(R) {
+  if (G.players.every(q => R.locked.has(q))) return rapidNobody(R);
+  G.current = -1; renderPlayers();
+  G.phase = 'rapid'; R.stopped = false; renderRapid(); showPane('rapid');
+  setMsg('Si riparte: le lettere continuano a comparire');
+}
+async function rapidNobody(R) {
+  R.done = true; G.phase = 'busy'; hideFlash(R);
+  clearInterval(G.timer); restoreRoundLabel();
+  if (TEST) G.log.solves.push({ who: 'nessuno', frac: +revealedFrac().toFixed(2), rapid: true });
+  for (const t of hiddenTiles()) { t.shown = true; paintTile(t, true); }
+  Sound.bankrupt(); setMsg('Nessuno ha indovinato');
+  await sleep(T(1300));
+  await overlay({ title: 'Nessuno ha indovinato', html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}`,
+    buttons: [{ label: 'Prossima manche', primary: true }] });
+  nextRound();
+}
+
+/* =====================================================================
+   MANCHE, CLASSIFICA, FINALE
+   ===================================================================== */
+function pickPhrase() {
+  let pool = PHRASES.filter(p => !Store.data.used.includes(p.text) && !G.gameUsed.has(p.text));
+  if (!pool.length) { Store.data.used = []; pool = PHRASES.filter(p => !G.gameUsed.has(p.text)); }
+  const alt = pool.filter(p => p.cat !== G.lastCat); if (alt.length) pool = alt;
+  const ph = rnd(pool);
+  Store.data.used.push(ph.text); G.gameUsed.add(ph.text); G.lastCat = ph.cat; Store.save();
+  return ph;
+}
+function showTitle() { $('#cat-name').textContent = P.cat; $('#cat-title').textContent = P.title; }
+const infoHtml = () => P.info ? `<p class="info">${P.cat === 'CANZONE ITALIANA' ? '♪ ' : ''}${esc(P.info)}</p>` : '';
+
+function newGame() {
+  GAME_TOKEN++; PAUSED = false;
+  const s = Store.data.settings;
+  SPEED = TEST ? .015 : ({ lenta: 1.5, normale: 1, veloce: .6 }[s.speed] || 1);
+  Sound.on = TEST ? false : !!s.sound;
+  if (G && G.timer) clearInterval(G.timer);
+  G = { players: setupPlayers(), round: 0, rounds: ROUNDS, diff: s.diff, current: 0, used: new Set(), rapid: null,
+        gameUsed: new Set(), lastCat: null, phase: 'busy', turns: 0, value: 0, solve: null, finalPicks: [], timer: null,
+        log: { wrong: 0, solves: [] } };
+  if (!TEST) { Store.data.stats.games++; Store.save(); }
+  showScreen('game'); fitBoard(); nextRound();
+}
+
+async function nextRound() {
+  G.round++;
+  if (G.round > G.rounds) return endGame();
+  // a ogni manche il parziale riparte da zero; il Jolly resta finché non viene usato
+  G.players.forEach(p => { p.round = 0; });
+  G.used = new Set(); G.value = 0; G.turns = 0; G.solve = null; G.jollySeg = false; G.jollyTaken = false; G.rapid = null;
+  const ph = pickPhrase(); P = makePuzzle(ph);
+  const rapid = G.round === RAPID_ROUND;
+  // chi inizia: a turno tutti e tre, contando solo le manche con la ruota (la rapida non ha turni)
+  const wheelRound = G.round - (G.round > RAPID_ROUND ? 1 : 0);
+  G.current = rapid ? -1 : (wheelRound - 1) % G.players.length;
+  restoreRoundLabel(); showTitle();
+  W.dirty = true;   // ridisegna la ruota: nuovo valore dell'argento e Jolly di nuovo al suo posto
+  fitBoard(); renderBoard(); renderPlayers();
+  G.phase = 'busy'; showPane('keys'); renderKeys(); setMsg(`Manche ${G.round}`);
+  SaveGame.save(rapid ? 'rapid' : 'turn');
+  if (rapid) {
+    await overlay({ title: `Manche ${G.round} di ${G.rounds}: la rapida`,
+      html: `<p>${esc(ph.cat)}</p><div class="phrase">${esc(ph.title)}</div>` +
+        `<p>Niente ruota: le lettere compaiono una al secondo. All'inizio spariscono subito, dopo ${RAPID_FLASH} secondi restano sul tabellone.</p>` +
+        `<p>Premi <b>PRENOTO</b> appena conosci la frase: vale <b>${fmt(SOLVE_BONUS)}</b>.</p>`,
+      buttons: [{ label: 'Via!', primary: true }] });
+    return rapidRound();
+  }
+  await overlay({ title: `Manche ${G.round} di ${G.rounds}`,
+    html: `<p>${esc(ph.cat)}</p><div class="phrase">${esc(ph.title)}</div>` +
+      `<p>Spicchio d'argento: <b>${fmt(silverValue())}</b></p><p>Inizia <b>${esc(cur().name)}</b></p>`,
+    buttons: [{ label: 'Via!', primary: true }] });
+  startTurn();
+}
+
+function restoreRoundLabel() { const l = $('#round-label'); l.className = ''; l.textContent = `Manche ${G.round}/${G.rounds}`; }
+
+async function roundWon(p) {
+  G.phase = 'busy';
+  if (G.rapid) G.rapid.done = true;
+  clearInterval(G.timer); restoreRoundLabel();
+  if (TEST) G.log.solves.push({ who: p.name, frac: +revealedFrac().toFixed(2), turns: G.turns, rapid: G.round === RAPID_ROUND });
+  P.tiles.forEach(t => { t.typed = null; t.flashOn = false; }); G.solve = null;
+  for (const t of hiddenTiles()) { t.shown = true; paintTile(t, true); }
+  if (p.cpu) Sound.ding(); else Sound.jingleWin();   // la fanfara solo per i giocatori umani
+  // solo chi indovina porta il parziale nel totale, più il premio del tabellone
+  const part = p.round, gained = part + SOLVE_BONUS;
+  p.total += gained; p.round = 0;
+  G.players.forEach(q => { q.round = 0; });
+  renderPlayers();
+  setMsg(`<b>${esc(p.name)}</b> ha indovinato! +${fmt(gained)}`);
+  await sleep(T(1300));
+  await overlay({ title: p.cpu ? `Indovina ${esc(p.name)}` : `Bravo ${esc(p.name)}!`,
+    html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>${part ? `Parziale <b>${fmt(part)}</b> + ` : ''}<b>${fmt(SOLVE_BONUS)}</b> per il tabellone vanno nel totale: ${p.cpu ? 'ora ha' : 'ora hai'} <b>${fmt(p.total)}</b></p>`,
+    buttons: [{ label: G.round < G.rounds ? 'Prossima manche' : 'Vai alla classifica', primary: true }] });
+  nextRound();
+}
+
+async function endGame() {
+  G.phase = 'busy'; SaveGame.clear();
+  const ranking = [...G.players].sort((a, b) => b.total - a.total), w = ranking[0], me = G.players[0];
+  if (!TEST) { const st = Store.data.stats; if (w === me) st.wins++; st.best = Math.max(st.best, me.total); Store.save(); }
+  const list = ranking.map((p, i) => `<div class="rank${p === w ? ' first' : ''}"><span>${i + 1}. ${esc(p.name)}</span><b>${fmt(p.total)}</b></div>`).join('');
+  if (TEST) return testDone(ranking);
+  if (!w.cpu) {
+    await overlay({ title: `Ha vinto ${esc(w.name)}!`, html: list + `<p>Ora il <b>gioco finale</b>: scegli 4 consonanti e 1 vocale, poi hai ${FINAL_SECONDS} secondi e <b>un solo tentativo</b> per risolvere.</p>`,
+      buttons: [{ label: 'Al gioco finale!', primary: true }] });
+    return finalRound(w);
+  }
+  const i = await overlay({ title: `Ha vinto ${esc(w.name)}`, html: list + '<p>Sarà per la prossima!</p>',
+    buttons: [{ label: 'Rivincita', primary: true }, { label: 'Menu' }] });
+  if (i === 0) newGame(); else goHome();
+}
+
+function finalRound(p, ph) {
+  G.current = G.players.indexOf(p); G.used = new Set(); G.finalPicks = []; G.solve = null;
+  P = makePuzzle(ph || pickPhrase());
+  SaveGame.save('final');
+  $('#round-label').className = ''; $('#round-label').textContent = 'Finale';
+  showTitle();
+  fitBoard(); renderBoard(); renderPlayers();
+  G.phase = 'final-pick'; showPane('keys'); renderKeys();
+  setMsg(`<b>${esc(p.name)}</b>, scegli 4 consonanti e 1 vocale`);
+}
+async function finalPick(L) {
+  G.used.add(L); G.finalPicks.push(L); flashKey(L); Sound.click(); renderKeys();
+  if (G.finalPicks.length < 5) {
+    const { c } = finalCounts();
+    setMsg(`Scelte: <b>${G.finalPicks.join(' ')}</b> · ${c < 4 ? `ancora ${4 - c} consonant${4 - c === 1 ? 'e' : 'i'}` : 'ora una vocale'}`);
+    return;
+  }
+  G.phase = 'busy'; renderKeys(); setMsg('Vediamo cosa c\'è…');
+  await sleep(T(800));
+  await revealTiles(P.tiles.filter(t => t.letter && !t.shown && G.finalPicks.includes(t.b)));
+  await sleep(T(600));
+  if (!hiddenTiles().length) return finalResult(true);
+  setMsg(`Hai <b>${FINAL_SECONDS} secondi</b> e un solo tentativo: completa la frase!`);
+  enterSolve('final');
+  startTimer(FINAL_SECONDS, () => { if (G.phase === 'final-solve') { G.phase = 'busy'; finalResult(false); } });
+}
+function startTimer(sec, onExpire) {
+  G.timeLeft = sec; const lab = $('#round-label'), tok = GAME_TOKEN;
+  const upd = () => { lab.className = 'timer' + (G.timeLeft <= 10 ? ' low' : ''); lab.textContent = `⏱ ${G.timeLeft}`; };
+  upd(); clearInterval(G.timer);
+  G.timer = setInterval(() => {
+    if (tok !== GAME_TOKEN) return clearInterval(G.timer);
+    if (PAUSED) return;
+    G.timeLeft--; upd();
+    if (G.timeLeft <= 5 && G.timeLeft > 0) Sound.tick();
+    if (G.timeLeft <= 0) { clearInterval(G.timer); onExpire(); }
+  }, TEST ? 40 : 1000);
+}
+async function finalResult(ok, why = 'tempo') {
+  const p = cur();
+  clearInterval(G.timer); SaveGame.clear();
+  P.tiles.forEach(t => t.typed = null); G.solve = null;
+  for (const t of hiddenTiles()) { t.shown = true; paintTile(t, true); }
+  const btns = [{ label: 'Nuova partita', primary: true }, { label: 'Menu' }];
+  let i;
+  if (ok) {
+    Sound.jingleWin(); setMsg('Bravissimo!');
+    if (p === G.players[0]) { Store.data.stats.finals++; Store.save(); }
+    await sleep(T(1300));
+    i = await overlay({ title: 'Gioco finale vinto!', html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>Hai vinto (sulla carta) <b>${esc(rnd(PREMI))}</b>!</p>`, buttons: btns });
+  } else {
+    const tit = why === 'sbagliata' ? 'Risposta sbagliata' : 'Tempo scaduto';
+    Sound.bankrupt(); setMsg(tit + '!');
+    await sleep(T(1400));
+    i = await overlay({ title: tit, html: `<p>La frase era:</p><div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>Ci vediamo alla prossima partita!</p>`, buttons: btns });
+  }
+  if (i === 0) newGame(); else goHome();
+}
+
+/* =====================================================================
+   FINESTRE (overlay) E SCHERMATE
+   ===================================================================== */
+function overlay({ title, html, buttons = [{ label: 'OK', primary: true }] }) {
+  return new Promise(res => {
+    const ov = $('#overlay'), card = $('#ov-card');
+    card.innerHTML = `${title ? `<h2>${title}</h2>` : ''}${html || ''}<div class="btns"></div>`;
+    const bx = card.querySelector('.btns');
+    buttons.forEach((b, i) => {
+      const el = document.createElement('button');
+      el.className = 'big ' + (b.primary ? 'b-spin' : 'b-ghost'); el.textContent = b.label;
+      el.onclick = () => { Sound.init(); Sound.click(); ov.classList.remove('show'); res(i); };
+      bx.appendChild(el);
+    });
+    ov.classList.add('show');
+    if (TEST) setTimeout(() => { if (ov.classList.contains('show')) { ov.classList.remove('show'); res(0); } }, 5);
+  });
+}
+
+function goHome() {
+  GAME_TOKEN++; PAUSED = false;
+  if (G && G.timer) clearInterval(G.timer);
+  G = null; P = null; $('#overlay').classList.remove('show');
+  showScreen('home'); updateHome();
+}
+function updateHome() {
+  const d = SaveGame.load(), b = $('#h-cont');
+  b.style.display = d ? '' : 'none';
+  if (d) b.querySelector('small').textContent = d.stage === 'final' ? 'gioco finale' : `manche ${d.G.round} di ${d.G.rounds}`;
+}
+function resumeGame(d) {
+  GAME_TOKEN++; PAUSED = false;
+  const s = Store.data.settings;
+  SPEED = { lenta: 1.5, normale: 1, veloce: .6 }[s.speed] || 1; Sound.on = !!s.sound;
+  G = { players: d.G.players, round: d.G.round, rounds: d.G.rounds, diff: d.G.diff, current: d.G.current,
+        used: new Set(d.G.used), gameUsed: new Set(d.G.gameUsed), lastCat: d.G.lastCat, jollyTaken: d.G.jollyTaken,
+        phase: 'busy', turns: 0, value: 0, solve: null, finalPicks: [], timer: null, rapid: null, jollySeg: false,
+        log: { wrong: 0, solves: [] } };
+  const ph = { text: d.P.text, cat: d.P.cat, title: d.P.title, info: d.P.info };
+  W.angle = d.angle || 0; W.dirty = true;
+  showScreen('game');
+  if (d.stage === 'final') { fitBoard(); return finalRound(G.players[G.current], ph); }
+  P = makePuzzle(ph);
+  if (d.stage === 'turn') P.tiles.forEach((t, i) => { if (d.P.shown[i]) t.shown = true; });
+  restoreRoundLabel(); showTitle(); fitBoard(); renderBoard(); renderPlayers();
+  showPane('keys'); renderKeys();
+  if (d.stage === 'rapid') { setMsg('Si riprende la manche rapida'); return rapidRound(); }
+  setMsg('Partita ripresa'); startTurn();
+}
+
+const RULES_HTML = `<ul>
+  <li><b>Gira la ruota</b>: tieni premuto GIRA e lascia quando la forza ti sembra giusta, oppure lanciala con il dito. Con un po' di pratica si può provare a mirare.</li>
+  <li>Scegli una consonante: guadagni il valore dello spicchio per ogni volta che compare.</li>
+  <li>Le <b>vocali</b> si comprano: ${fmt(VOWEL_COST)} l'una.</li>
+  <li>Le lettere già chiamate non vengono segnate: se ne chiami una già uscita, perdi il turno.</li>
+  <li>Lo <b>spicchio d'argento</b> vale ${fmt(1000)} per il numero della manche: ${fmt(1000)}, ${fmt(2000)}, poi ${fmt(4000)} e ${fmt(5000)} all'ultima.</li>
+  <li>Le consonanti fanno crescere il <b>parziale</b> della manche; le vocali si pagano dal parziale.</li>
+  <li><b>Bancarotta</b>: perdi <b>tutto</b>, il parziale e anche il totale. <b>Passa</b>: il turno va al prossimo.</li>
+  <li>Il <b>Jolly</b> si prende indovinando una consonante sul suo spicchio (non dà soldi; per il resto della manche al suo posto c'è uno spicchio da 500 €). Puoi usarlo quando vuoi contro Passa, Bancarotta o un errore, vale fino a quando lo usi; non si usa nella rapida né nel gioco finale.</li>
+  <li>Quando pensi di sapere la frase premi <b>Risolvi</b> e completa le caselle (tocca una casella per correggerla).</li>
+  <li>Solo chi indovina il tabellone porta il parziale nel <b>totale</b>, più <b>${fmt(SOLVE_BONUS)}</b> di premio. Gli altri perdono il parziale.</li>
+  <li>La <b>terza manche</b> è la rapida: niente ruota, le lettere compaiono una al secondo (nei primi ${RAPID_FLASH} secondi spariscono subito). Premi <b>PRENOTO</b> e completa la frase. Se sbagli non puoi più prenotarti; gli avversari rispondono quando è scoperto l'80% delle lettere.</li>
+  <li>Alla fine chi ha più soldi gioca il <b>gioco finale</b>: 4 consonanti, 1 vocale e ${FINAL_SECONDS} secondi per un solo tentativo di risposta.</li>
+  <li>Accenti e apostrofi non contano: basta la lettera.</li></ul>`;
+
+function openRules() { return overlay({ title: 'Come si gioca', html: RULES_HTML, buttons: [{ label: 'Ho capito', primary: true }] }); }
+function openDedica() {
+  Store.data.seenDedica = true; Store.save();
+  return overlay({ title: esc(DEDICA.titolo), html: `<p class="dedica">${DEDICA.testo}</p><p class="firma">${esc(DEDICA.firma)}</p>`,
+    buttons: [{ label: 'Iniziamo!', primary: true }] });
+}
+function openRecords() {
+  const s = Store.data.stats;
+  return overlay({ title: 'Record', html: `
+    <div class="rank"><span>Partite giocate</span><b>${s.games}</b></div>
+    <div class="rank"><span>Partite vinte</span><b>${s.wins}</b></div>
+    <div class="rank"><span>Miglior totale</span><b>${fmt(s.best)}</b></div>
+    <div class="rank"><span>Giochi finali vinti</span><b>${s.finals}</b></div>
+    <div class="rank"><span>Frasi già viste</span><b>${Store.data.used.length} di ${PHRASES.length}</b></div>`,
+    buttons: [{ label: 'Chiudi', primary: true }] });
+}
+async function openSettings() {
+  const s = Store.data.settings, tmp = Object.assign({}, s);
+  const seg = (key, opts) => `<div class="seg" data-key="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(s[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const pr = overlay({ title: 'Impostazioni', html: `
+    <div class="set"><label>Il tuo nome</label><input id="set-name" maxlength="14" value="${esc(s.name)}"></div>
+    <div class="set"><label>Avversari</label>${seg('p2', [['cpu', '2 computer'], ['umano', '1 persona + 1 computer']])}</div>
+    <div class="set" id="set-p2wrap"><label>Nome del secondo giocatore</label><input id="set-p2name" maxlength="14" value="${esc(s.p2name)}" placeholder="Giocatore 2"></div>
+    <div class="set"><label>Bravura del computer</label>${seg('diff', [['facile', 'Facile'], ['normale', 'Normale'], ['difficile', 'Difficile']])}</div>
+    <div class="set"><label>Velocità del computer</label>${seg('speed', [['lenta', 'Lenta'], ['normale', 'Normale'], ['veloce', 'Veloce']])}</div>
+    <div class="set"><label>Suoni</label>${seg('sound', [[true, 'Sì'], [false, 'No']])}</div>`,
+    buttons: [{ label: 'Salva', primary: true }, { label: 'Annulla' }] });
+  const togglep2 = () => { $('#set-p2wrap').style.display = tmp.p2 === 'umano' ? '' : 'none'; };
+  document.querySelectorAll('#ov-card .seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => {
+    sg.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    let v = b.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false; else if (/^\d+$/.test(v)) v = +v;
+    tmp[sg.dataset.key] = v; togglep2();
+  }));
+  togglep2();
+  const i = await pr;
+  if (i !== 0) return;
+  tmp.name = $('#set-name').value.trim() || NOME_TITOLO;
+  tmp.p2name = $('#set-p2name').value.trim();
+  Store.data.settings = tmp; Store.save();
+}
+
+async function openPauseMenu() {
+  if (!G) return;
+  PAUSED = true;
+  while (true) {
+    const i = await overlay({ title: 'Pausa', html: '', buttons: [{ label: 'Riprendi', primary: true },
+      { label: `Suoni: ${Sound.on ? 'sì' : 'no'}` }, { label: 'Come si gioca' }, { label: 'Esci dalla partita' }] });
+    if (i === 1) { Sound.on = !Sound.on; Store.data.settings.sound = Sound.on; Store.save(); continue; }
+    if (i === 2) { await openRules(); continue; }
+    if (i === 3) {
+      const j = await overlay({ title: 'Uscire?', html: '<p>La partita resta salvata: la riprendi con <b>Continua la partita</b>.</p>', buttons: [{ label: 'Sì, esci', primary: true }, { label: 'No, continuo' }] });
+      if (j === 0) return goHome();
+      continue;
+    }
+    break;
+  }
+  PAUSED = false;
+}
+
+/* =====================================================================
+   COLLAUDO AUTOMATICO (?test=N): N partite tra soli computer
+   ===================================================================== */
+window.__results = [];
+function testDone(ranking) {
+  window.__results.push({ ranking: ranking.map(p => [p.name, p.total]), wrong: G.log.wrong, solves: G.log.solves });
+  if (--TESTLEFT > 0) setTimeout(newGame, 5); else window.__testDone = true;
+}
+window.__ruota = {
+  state: () => ({ phase: G && G.phase, text: P && P.text, cat: P && P.cat, used: G ? [...G.used] : [], current: G && G.current }),
+  startFinal: () => { newGame(); setTimeout(() => { $('#overlay').classList.remove('show'); GAME_TOKEN++; finalRound(G.players[0]); }, 50); },
+  excluded: EXCLUDED, short: SHORT, count: () => PHRASES.length,
+  debug: f => f({ G, P, W, SEGMENTS, handleSegment, silverValue, nextRound, SaveGame })
+};
+
+/* =====================================================================
+   AVVIO
+   ===================================================================== */
+function init() {
+  Store.load();
+  if (!PHRASES.length) {   // per esempio se manca il file frasi.js
+    overlay({ title: 'Frasi mancanti', html: '<p>Non trovo l\'elenco delle frasi (file <b>frasi.js</b>): il gioco non può partire.</p>', buttons: [] });
+    return;
+  }
+  // le frasi già viste che non sono più nell'elenco non contano
+  { const ok = new Set(PHRASES.map(p => p.text)); Store.data.used = Store.data.used.filter(t => ok.has(t)); }
+  Sound.on = !!Store.data.settings.sound;
+  $('#home-name').textContent = NOME_TITOLO;
+  buildKeys(); setupWheelDrag();
+  $('#h-play').onclick = async () => {
+    Sound.init();
+    if (SaveGame.load()) {
+      const i = await overlay({ title: 'Nuova partita?', html: '<p>C\'è una partita in corso: se ne inizi una nuova, quella salvata si perde.</p>',
+        buttons: [{ label: 'Sì, nuova partita', primary: true }, { label: 'No' }] });
+      if (i !== 0) return;
+    }
+    SaveGame.clear(); newGame();
+  };
+  $('#h-cont').onclick = () => { Sound.init(); const d = SaveGame.load(); if (d) resumeGame(d); else updateHome(); };
+  updateHome();
+  $('#h-rules').onclick = () => { Sound.init(); openRules(); };
+  $('#h-set').onclick = () => { Sound.init(); openSettings(); };
+  $('#h-rec').onclick = () => { Sound.init(); openRecords(); };
+  $('#h-ded').onclick = () => { Sound.init(); openDedica(); };
+  $('#btn-menu').onclick = () => { Sound.init(); openPauseMenu(); };
+  $('#b-spin').onclick = () => {
+    if (!G || G.phase !== 'actions' || !hiddenCons().length) return;
+    Sound.init(); G.phase = 'spin';
+    document.querySelector('.wheel-row').style.visibility = 'visible';
+    $('#b-dospin').disabled = false; $('#b-wback').disabled = false;
+    $('#b-dospin').style.setProperty('--pow', '0%');
+    showPane('wheel'); setHub('GIRA!');
+    setMsg('Tieni premuto <b>GIRA</b> e lascia quando la forza è giusta, oppure lancia la ruota con il dito');
+  };
+  const sb = $('#b-dospin');
+  sb.addEventListener('pointerdown', e => { e.preventDefault(); try { sb.setPointerCapture(e.pointerId); } catch (_) {} chargeStart(); });
+  sb.addEventListener('pointerup', chargeEnd);
+  sb.addEventListener('pointercancel', chargeEnd);
+  sb.addEventListener('contextmenu', e => e.preventDefault());
+  $('#b-wback').onclick = () => { if (G && G.phase === 'spin') humanTurn(cur()); };
+  $('#b-vow').onclick = () => {
+    if (!G || G.phase !== 'actions') return;
+    const p = cur(); if (p.round < VOWEL_COST || !hiddenVows().length) return;
+    Sound.init(); p.round -= VOWEL_COST; renderPlayers();
+    G.phase = 'vowel'; showPane('keys'); renderKeys();
+    setMsg(`Hai comprato una vocale (−${fmt(VOWEL_COST)}). Quale?`);
+  };
+  $('#b-sol').onclick = () => {
+    if (!G || G.phase !== 'actions') return;
+    Sound.init(); enterSolve('normal');
+    setMsg('Completa le caselle vuote, poi premi <b>Conferma</b>');
+  };
+  document.addEventListener('keydown', e => {
+    if (!G || $('#overlay').classList.contains('show')) return;
+    if (G.phase === 'rapid' && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); const h = G.players.find(p => !p.cpu && !G.rapid.locked.has(p)); if (h) rapidBuzz(h); return;
+    }
+    const k = base((e.key || '').toUpperCase());
+    if (/^[A-Z]$/.test(k)) { onKey(k); return; }
+    const solving = isSolving(G.phase);
+    if (e.key === 'Backspace' && solving) { e.preventDefault(); solveBack(); }
+    else if (e.key === 'Enter' && solving) { e.preventDefault(); solveConfirm(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && G.phase === 'spin') { e.preventDefault(); if (!e.repeat) chargeStart(); }
+  });
+  document.addEventListener('keyup', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && Charge.on) { e.preventDefault(); chargeEnd(); }
+  });
+  window.addEventListener('resize', () => { if (G) { fitBoard(); sizeWheel(); } });
+  // se il telefono passa a un'altra app (per esempio una telefonata) la partita va in pausa:
+  // così non scadono i secondi del gioco finale o della rapida e le lettere non continuano a uscire
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && G && !TEST && !PAUSED && !$('#overlay').classList.contains('show')) {
+      if (Charge.on) { Charge.on = false; const sb = $('#b-dospin'); sb.classList.remove('charging'); sb.querySelector('.lbl').textContent = 'GIRA'; }
+      openPauseMenu();
+    }
+  });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  // online (GitHub Pages) il gioco si installa e funziona anche senza rete
+  try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js'); } catch (e) {}
+  if (TEST) newGame();
+  else if (!Store.data.seenDedica) openDedica();
+}
+init();
+})();
+</script>
+</body>
+</html>
