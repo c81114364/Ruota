@@ -105,7 +105,9 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 #pointer{position:absolute;top:-14px;left:50%;width:0;height:0;margin-left:-16px;
   border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid var(--gold);
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));transform-origin:50% 0;transition:transform .07s;z-index:2}
+/* la lancetta si piega nel verso in cui scorre la ruota: orario → punta a destra, antiorario → a sinistra */
 #pointer.flap{transform:rotate(-14deg)}
+#pointer.flap-ccw{transform:rotate(14deg)}
 #hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30%;height:30%;border-radius:50%;
   background:radial-gradient(circle,#2f2860,#141233);border:4px solid var(--gold);display:flex;align-items:center;
   justify-content:center;text-align:center;font-weight:900;color:var(--gold);pointer-events:none;padding:4px;
@@ -719,7 +721,11 @@ function setHub(text) {
   const hub = $('#hub'); hub.textContent = text;
   hub.style.fontSize = Math.max(10, W.size * (text.length > 7 ? .042 : .06)) + 'px';
 }
-function flap() { const p = $('#pointer'); p.classList.add('flap'); setTimeout(() => p.classList.remove('flap'), 60); }
+function flap(dir = 1) {
+  const p = $('#pointer'), cls = dir < 0 ? 'flap-ccw' : 'flap';
+  p.classList.remove('flap', 'flap-ccw'); p.classList.add(cls);
+  clearTimeout(p._flapT); p._flapT = setTimeout(() => p.classList.remove(cls), 60);
+}
 
 // power 0..1 → da MIN_TURNS a MAX_TURNS giri; frenata costante: angolo = totale × (1 − (1−u)²)
 function spinWheel(power, dir, scale = SPEED) {
@@ -734,7 +740,7 @@ function spinWheel(power, dir, scale = SPEED) {
       const t = Math.min(1, (now - t0) / dur), e = 1 - (1 - t) * (1 - t);
       W.angle = a0 + dir * total * e; applyWheel();
       const s = segIndexAt(W.angle);
-      if (s !== last) { last = s; Sound.tick(); flap(); }
+      if (s !== last) { last = s; Sound.tick(); flap(dir); }
       if (t < 1) requestAnimationFrame(step); else res(effSeg(s));
     };
     requestAnimationFrame(step);
@@ -754,7 +760,7 @@ function setupWheelDrag() {
     const a = angOf(e); let d = a - drag.last;
     if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
     drag.last = a; W.angle += d; applyWheel();
-    const s = segIndexAt(W.angle); if (s !== drag.seg) { drag.seg = s; Sound.tick(); flap(); }
+    const s = segIndexAt(W.angle); if (s !== drag.seg) { drag.seg = s; Sound.tick(); flap(d); }
     const now = performance.now(); drag.samples.push({ t: now, a: W.angle });
     while (drag.samples.length > 2 && now - drag.samples[0].t > 120) drag.samples.shift();
   });
