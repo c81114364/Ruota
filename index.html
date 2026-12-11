@@ -285,7 +285,7 @@ const PREMI = [
    ===================================================================== */
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-const TEST = params.has('test') ? Math.max(1, +params.get('test') || 1) : 0;
+const TEST = 0;   // versione finale: niente collaudo automatico
 let TESTLEFT = TEST;
 const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHJKLMNPQRSTVWXYZ';
 const ACC = {'À':'A','Á':'A','È':'E','É':'E','Ì':'I','Í':'I','Ò':'O','Ó':'O','Ù':'U','Ú':'U'};
@@ -480,50 +480,66 @@ const PROFILES = {
     say: { letter: ['La {L}, se m\'è concesso.', 'Direi la {L}.', 'Mi affido alla {L}.',
                     'La {L}, e più non dimandare.', 'Virgilio mi suggerisce la {L}.',
                     'Con l\'aiuto di Beatrice: la {L}.', 'La {L}, in rima e con misura.',
-                    'Ragiono e scelgo la {L}.'],
+                    'Ragiono e scelgo la {L}.',
+            'La {L}: lo dice la ragione.', 'Dopo lunga meditazione: la {L}.', 'La {L}, come vuole la terzina.', 'Da buon fiorentino: la {L}.', 'La {L}, e non si discute.', 'Me l\'ha detta Beatrice in sogno: la {L}.', 'Il Sommo Poeta sceglie la {L}.', 'La {L}, per amor della lingua volgare.'],
            vowel: ['Compro una vocale: la {L}.', 'Una vocale, prego: la {L}.',
                    'Fiorini ben spesi: la {L}.', 'La {L}, per dar fiato al verso.',
-                   'Spendo con giudizio: la {L}.'],
+                   'Spendo con giudizio: la {L}.',
+            'Una vocale per l\'endecasillabo: la {L}.', 'Pago in fiorini: la {L}.', 'Anche i poeti comprano vocali: la {L}.', 'La {L}, vocale degna del Paradiso.', 'Investo con prudenza: la {L}.'],
            solve: ['Ho visto la luce: voglio risolvere!', 'Credo di saperla. Risolvo.',
                    'E quindi uscimmo a riveder le stelle: risolvo!',
                    'Per seguir virtute e canoscenza: risolvo!',
-                   'La diritta via ora è chiara: risolvo.'],
+                   'La diritta via ora è chiara: risolvo.',
+            'Tutto mi è chiaro come il Paradiso: risolvo.', 'La mia mente è illuminata: risolvo!', 'La so come so la Commedia: risolvo.', 'Virgilio annuisce: risolvo!', 'Ecco la verità, nuda e intera: risolvo.'],
            wrong: ['Ahimè, ho errato.', 'Non era questa la diritta via…',
                    'Mi ritrovai per una selva oscura…', 'Persino Virgilio avrebbe sbagliato.',
-                   'Torno a espiare in Purgatorio.'],
+                   'Torno a espiare in Purgatorio.',
+            'Fu un folle volo, come quello di Ulisse.', 'Ho peccato di superbia.', 'Merito un girone tutto per me.', 'Beatrice non sarebbe fiera di me.', 'Che onta, per un poeta!'],
            miss: ['Ahimè, niente {L}.', 'Ho smarrito la diritta via.',
-                  'Errore di metrica, perdonate.', 'La {L} qui è in esilio, come me.'],
+                  'Errore di metrica, perdonate.', 'La {L} qui è in esilio, come me.',
+            'Ahi quanto a dir qual era è cosa dura…', 'La {L} si è smarrita nella selva.', 'Peccato: la {L} mancava all\'appello.', 'Niente {L}: ho sbagliato strada.'],
            bankrupt: ['Pape Satàn, pape Satàn aleppe!', 'Lasciate ogne speranza, voi ch\'intrate…',
                       'Nessun maggior dolore che ricordarsi del tempo felice…',
-                      'Esule, e per giunta senza un fiorino.'],
+                      'Esule, e per giunta senza un fiorino.',
+            'Ahi serva Italia, di dolore ostello!', 'Ora so come sa di sale lo pane altrui.', 'Mi tocca il girone di avari e prodighi.', 'Tutto perduto, come la mia Firenze.'],
            pass: ['Non ragioniam di lor, ma guarda e passa.', 'Passo, con dignità.',
-                  'Vuolsi così colà dove si puote…'],
+                  'Vuolsi così colà dove si puote…',
+            'Passo, e torno a meditare.', 'Lascio la parola agli altri.', 'Passo, ma non dimentico.'],
            spin: ['Giro la ruota, con giudizio.', 'Vediamo cosa dice la fortuna.',
                   'Fortuna volve sua spera: giro!', 'Nel mezzo del cammin… giro la ruota.',
-                  'L\'amor che move il sole, e questa ruota.', 'Giro, come le sfere celesti.'] } },
+                  'L\'amor che move il sole, e questa ruota.', 'Giro, come le sfere celesti.',
+            'Giro, e che il Cielo m\'assista.', 'Ruota, guidami come Virgilio.', 'Giro con la gravità di un poeta.', 'Gira, come gira il Primo Mobile.', 'Che la ruota mi sia benigna.', 'Gira, ruota, per i nove cieli!'] } },
   boccaccio: { acc: .54, thr: .50, risk: .30, vowel: .18, think: 750,
     say: { letter: ['Una bella {L}!', 'Ci metto la {L}, e via!', 'La {L}, scommettiamo?',
                     'La {L}, come in una bella novella!', 'Dico la {L}, e ridiamoci su.',
                     'La {L}! Me l\'ha suggerita Calandrino.', 'Ecco la {L}, fresca fresca!',
-                    'La {L}! Da Certaldo con furore.'],
+                    'La {L}! Da Certaldo con furore.',
+            'La {L}, alla salute!', 'Vada per la {L}!', 'La {L}, ve lo racconto io!', 'La {L}, e facciamo festa!', 'La {L}! Me lo sento.', 'Ci provo con la {L}.', 'La {L}, come in una novella a lieto fine.', 'Tiro a indovinare: la {L}!'],
            vowel: ['Vocale! La {L}.', 'Mi compro la {L}!', 'Oggi sono generoso: la {L}!',
-                   'Vocale per tutta la brigata: la {L}!', 'La {L}! I soldi vanno e vengono.'],
+                   'Vocale per tutta la brigata: la {L}!', 'La {L}! I soldi vanno e vengono.',
+            'Una vocale non si nega a nessuno: la {L}!', 'La {L}, e offro io!', 'Mi sento ricco: la {L}!', 'Una vocale tonda tonda: la {L}.', 'Ci scappa una vocale: la {L}!'],
            solve: ['Ce l\'ho! Risolvo!', 'Facile, la so!', 'Fermi tutti, risolvo io!',
                    'Questa novella la racconto io: risolvo!',
-                   'Dieci giornate? Me ne basta una: risolvo!'],
+                   'Dieci giornate? Me ne basta una: risolvo!',
+            'Lo sapevo da subito: risolvo!', 'Ecco il finale della novella: risolvo!', 'Ci scommetto la penna: risolvo!', 'La saprebbe anche Calandrino: risolvo!', 'Fine della storia: risolvo!'],
            wrong: ['Ops… ci ho provato!', 'Ehm, forse no.', 'Ho fatto come Calandrino…',
                    'Come Chichibio: la gru aveva una zampa sola!',
-                   'Novella della quarta giornata: finale triste.'],
+                   'Novella della quarta giornata: finale triste.',
+            'Mi hanno giocato come Calandrino!', 'Sbagliato! Ma che risate.', 'Ah, ci ero quasi!', 'Mi sa che ho raccontato un\'altra novella.', 'Lo sapevo… o forse no.'],
            miss: ['Niente {L}? Che peccato!', 'Accidenti, niente {L}.', 'Ops, mi è scappata.',
-                  'Vabbè, ridiamoci su.'],
+                  'Vabbè, ridiamoci su.',
+            'Niente {L}? Mi rifarò!', 'Peccato, la {L} non è venuta alla festa.', 'Uffa, niente {L}.', 'La {L} è scappata a Certaldo.'],
            bankrupt: ['Truffato come Andreuccio a Napoli!', 'Pazienza, i soldi tornano.',
                       'Che disdetta! Ma sorrido lo stesso.',
-                      'Mi servirebbe la penna dell\'angelo Gabriele!'],
+                      'Mi servirebbe la penna dell\'angelo Gabriele!',
+            'Rimasto senza niente, come Federigo col falcone!', 'Pazienza: la Fortuna gira, e tornerà.', 'Povero me, tutto in fumo!', 'Che botta! Ora mi serve una novella allegra.'],
            pass: ['Passo, ma torno presto!', 'Avanti il prossimo novellatore!',
-                  'Tocca a voi: raccontate voi.'],
+                  'Tocca a voi: raccontate voi.',
+            'Passo la parola, come nella brigata!', 'Passo! Intanto mi bevo un bicchiere.', 'Passo, ma non mollo!'],
            spin: ['Gira, gira!', 'Forza ruota!', 'Vai, ruota, raccontami una storia!',
                   'Fortuna, aiutami tu!', 'Gira, che la giornata sia allegra!',
-                  'Gira, che stasera si fa festa!'] } }
+                  'Gira, che stasera si fa festa!',
+            'Gira e fammi ridere!', 'Ruota, fammi un regalo!', 'Forza, forza, che si vince!', 'Ruota mia, portami fortuna!', 'Gira come in una bella danza!', 'Dai, che la Fortuna è dalla mia!'] } }
 };
 const DIFF = { facile: { acc: -.15, thr: .10 }, normale: { acc: 0, thr: 0 }, difficile: { acc: .15, thr: -.08 } };
 
@@ -1542,20 +1558,6 @@ async function openPauseMenu() {
   PAUSED = false;
 }
 
-/* =====================================================================
-   COLLAUDO AUTOMATICO (?test=N): N partite tra soli computer
-   ===================================================================== */
-window.__results = [];
-function testDone(ranking) {
-  window.__results.push({ ranking: ranking.map(p => [p.name, p.total]), wrong: G.log.wrong, solves: G.log.solves });
-  if (--TESTLEFT > 0) setTimeout(newGame, 5); else window.__testDone = true;
-}
-window.__ruota = {
-  state: () => ({ phase: G && G.phase, text: P && P.text, cat: P && P.cat, used: G ? [...G.used] : [], current: G && G.current }),
-  startFinal: () => { newGame(); setTimeout(() => { $('#overlay').classList.remove('show'); GAME_TOKEN++; finalRound(G.players[0]); }, 50); },
-  excluded: EXCLUDED, short: SHORT, count: () => PHRASES.length,
-  debug: f => f({ G, P, W, SEGMENTS, handleSegment, silverValue, nextRound, SaveGame })
-};
 
 /* =====================================================================
    AVVIO
