@@ -67,7 +67,10 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 .pl.active{border-color:var(--peach);background:rgba(246,180,122,.2);box-shadow:0 0 14px rgba(246,180,122,.35)}
 .pl .nm{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .rd{font-size:23px;font-weight:800;color:var(--gold);white-space:nowrap}
-.pl .tt{font-size:12px;opacity:.8;white-space:nowrap}
+.pl .tt{font-size:11px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-top:2px;padding-top:2px;border-top:1px solid rgba(255,255,255,.14)}
+.pl .tt b{font-size:16px;font-weight:800;color:var(--gold)}
+@media (max-width:380px){ .pl .tt{font-size:10px} .pl .tt b{font-size:14px} }
 .pl .jl{color:var(--gold)}
 #catbar{display:flex;align-items:center;gap:8px}
 #round-label{font-size:13px;opacity:.8;white-space:nowrap;min-width:64px}
@@ -185,7 +188,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
   #left{flex:1 1 auto;justify-content:center;gap:12px}
   #panel{flex:0 0 430px;justify-content:center}
   #msg{font-size:20px;min-height:60px}
-  .pl .nm{font-size:17px}.pl .rd{font-size:26px}.pl .tt{font-size:14px}
+  .pl .nm{font-size:17px}.pl .rd{font-size:26px}.pl .tt{font-size:13px}.pl .tt b{font-size:19px}
   #cat-name{font-size:13px} #cat-title{font-size:21px}
 }
 </style>
@@ -472,18 +475,55 @@ const BOARD = { cols: PHONE_COLS };
 const W = { angle: 0, size: 0 };
 
 const PROFILES = {
+  // Dante: solenne, cita la Commedia. Boccaccio: allegro, cita il Decameron.
   dante: { acc: .64, thr: .60, risk: .04, vowel: .35, think: 1000,
-    say: { letter: ['La {L}, se m\'è concesso.', 'Direi la {L}.', 'Mi affido alla {L}.'],
-           vowel: ['Compro una vocale: la {L}.', 'Una vocale, prego: la {L}.'],
-           solve: ['Ho visto la luce: voglio risolvere!', 'Credo di saperla. Risolvo.'],
-           wrong: ['Ahimè, ho errato.', 'Non era questa la diritta via…'],
-           spin: ['Giro la ruota, con giudizio.', 'Vediamo cosa dice la fortuna.'] } },
+    say: { letter: ['La {L}, se m\'è concesso.', 'Direi la {L}.', 'Mi affido alla {L}.',
+                    'La {L}, e più non dimandare.', 'Virgilio mi suggerisce la {L}.',
+                    'Con l\'aiuto di Beatrice: la {L}.', 'La {L}, in rima e con misura.',
+                    'Ragiono e scelgo la {L}.'],
+           vowel: ['Compro una vocale: la {L}.', 'Una vocale, prego: la {L}.',
+                   'Fiorini ben spesi: la {L}.', 'La {L}, per dar fiato al verso.',
+                   'Spendo con giudizio: la {L}.'],
+           solve: ['Ho visto la luce: voglio risolvere!', 'Credo di saperla. Risolvo.',
+                   'E quindi uscimmo a riveder le stelle: risolvo!',
+                   'Per seguir virtute e canoscenza: risolvo!',
+                   'La diritta via ora è chiara: risolvo.'],
+           wrong: ['Ahimè, ho errato.', 'Non era questa la diritta via…',
+                   'Mi ritrovai per una selva oscura…', 'Persino Virgilio avrebbe sbagliato.',
+                   'Torno a espiare in Purgatorio.'],
+           miss: ['Ahimè, niente {L}.', 'Ho smarrito la diritta via.',
+                  'Errore di metrica, perdonate.', 'La {L} qui è in esilio, come me.'],
+           bankrupt: ['Pape Satàn, pape Satàn aleppe!', 'Lasciate ogne speranza, voi ch\'intrate…',
+                      'Nessun maggior dolore che ricordarsi del tempo felice…',
+                      'Esule, e per giunta senza un fiorino.'],
+           pass: ['Non ragioniam di lor, ma guarda e passa.', 'Passo, con dignità.',
+                  'Vuolsi così colà dove si puote…'],
+           spin: ['Giro la ruota, con giudizio.', 'Vediamo cosa dice la fortuna.',
+                  'Fortuna volve sua spera: giro!', 'Nel mezzo del cammin… giro la ruota.',
+                  'L\'amor che move il sole, e questa ruota.', 'Giro, come le sfere celesti.'] } },
   boccaccio: { acc: .54, thr: .50, risk: .30, vowel: .18, think: 750,
-    say: { letter: ['Una bella {L}!', 'Ci metto la {L}, e via!', 'La {L}, scommettiamo?'],
-           vowel: ['Vocale! La {L}.', 'Mi compro la {L}!'],
-           solve: ['Ce l\'ho! Risolvo!', 'Facile, la so!'],
-           wrong: ['Ops… ci ho provato!', 'Ehm, forse no.'],
-           spin: ['Gira, gira!', 'Forza ruota!'] } }
+    say: { letter: ['Una bella {L}!', 'Ci metto la {L}, e via!', 'La {L}, scommettiamo?',
+                    'La {L}, come in una bella novella!', 'Dico la {L}, e ridiamoci su.',
+                    'La {L}! Me l\'ha suggerita Calandrino.', 'Ecco la {L}, fresca fresca!',
+                    'La {L}! Da Certaldo con furore.'],
+           vowel: ['Vocale! La {L}.', 'Mi compro la {L}!', 'Oggi sono generoso: la {L}!',
+                   'Vocale per tutta la brigata: la {L}!', 'La {L}! I soldi vanno e vengono.'],
+           solve: ['Ce l\'ho! Risolvo!', 'Facile, la so!', 'Fermi tutti, risolvo io!',
+                   'Questa novella la racconto io: risolvo!',
+                   'Dieci giornate? Me ne basta una: risolvo!'],
+           wrong: ['Ops… ci ho provato!', 'Ehm, forse no.', 'Ho fatto come Calandrino…',
+                   'Come Chichibio: la gru aveva una zampa sola!',
+                   'Novella della quarta giornata: finale triste.'],
+           miss: ['Niente {L}? Che peccato!', 'Accidenti, niente {L}.', 'Ops, mi è scappata.',
+                  'Vabbè, ridiamoci su.'],
+           bankrupt: ['Truffato come Andreuccio a Napoli!', 'Pazienza, i soldi tornano.',
+                      'Che disdetta! Ma sorrido lo stesso.',
+                      'Mi servirebbe la penna dell\'angelo Gabriele!'],
+           pass: ['Passo, ma torno presto!', 'Avanti il prossimo novellatore!',
+                  'Tocca a voi: raccontate voi.'],
+           spin: ['Gira, gira!', 'Forza ruota!', 'Vai, ruota, raccontami una storia!',
+                  'Fortuna, aiutami tu!', 'Gira, che la giornata sia allegra!',
+                  'Gira, che stasera si fa festa!'] } }
 };
 const DIFF = { facile: { acc: -.15, thr: .10 }, normale: { acc: 0, thr: 0 }, difficile: { acc: .15, thr: -.08 } };
 
@@ -593,7 +633,7 @@ function renderPlayers() {
     const d = document.createElement('div');
     d.className = 'pl' + (i === G.current ? ' active' : '');
     d.innerHTML = `<div class="nm">${p.jolly ? `<span class="jl">★${p.jolly > 1 ? p.jolly : ''}</span> ` : ''}${esc(p.name)}</div>` +
-      `<div class="rd">${fmt(p.round)}</div><div class="tt">Totale ${fmt(p.total)}</div>`;
+      `<div class="rd">${fmt(p.round)}</div><div class="tt">Totale <b>${fmt(p.total)}</b></div>`;
     box.appendChild(d);
   });
 }
@@ -934,9 +974,15 @@ async function handleSegment(seg) {
     // la Bancarotta azzera il parziale e anche il totale accumulato
     const lost = p.round + p.total; p.round = 0; p.total = 0; renderPlayers();
     setMsg(`<b>Bancarotta!</b> ${esc(p.name)} perde tutto: ${fmt(lost)}`);
-    await sleep(T(1700)); return nextPlayer();
+    await sleep(T(1700));
+    if (p.cpu) { say(p, 'bankrupt'); await sleep(T(1700)); }
+    return nextPlayer();
   }
-  if (seg.t === 'PASSA') { Sound.jingleBad(); setMsg('<b>Passa!</b> Il turno va avanti'); await sleep(T(1300)); return loseTurn(p, 'passa'); }
+  if (seg.t === 'PASSA') {
+    Sound.jingleBad(); setMsg('<b>Passa!</b> Il turno va avanti'); await sleep(T(1300));
+    if (p.cpu) { say(p, 'pass'); await sleep(T(1500)); }
+    return loseTurn(p, 'passa');
+  }
   G.jollySeg = seg.t === 'JOLLY';
   G.value = seg.t === 'ARGENTO' ? silverValue() : (G.jollySeg ? 0 : seg.v);   // il Jolly non dà soldi
   if (seg.t === 'ARGENTO') Sound.jingleSilver();
@@ -959,7 +1005,10 @@ async function callLetter(L, kind) {
   const ts = P.tiles.filter(t => t.letter && !t.shown && t.b === L);
   if (!ts.length) {
     Sound.buzz(); setMsg(`Nessuna <b>${L}</b>!`);
-    await sleep(T(1500)); return loseTurn(p, 'errore');
+    await sleep(T(1500));
+    // il computer commenta solo a volte, per non rallentare troppo
+    if (p.cpu && Math.random() < .6) { say(p, 'miss', L); await sleep(T(1400)); }
+    return loseTurn(p, 'errore');
   }
   await revealTiles(ts);
   const n = ts.length, what = n === 1 ? `C'è una <b>${L}</b>` : `Ci sono ${n} <b>${L}</b>`;
@@ -1031,7 +1080,14 @@ function prof(p) {
   const b = PROFILES[p.prof], d = DIFF[G.diff] || DIFF.normale;
   return Object.assign({}, b, { acc: Math.min(.95, Math.max(.1, b.acc + d.acc)), thr: b.thr + d.thr });
 }
-function say(p, key, L) { setMsg(`<b>${esc(p.name)}</b>: «${esc(rnd(prof(p).say[key]).replace('{L}', L || ''))}»`); }
+// battute dei computer: mai la stessa due volte di fila per lo stesso giocatore
+function say(p, key, L) {
+  const lines = PROFILES[p.prof] && PROFILES[p.prof].say[key]; if (!lines) return;
+  const last = (p.said = p.said || {})[key];
+  const pool = lines.length > 1 ? lines.filter(x => x !== last) : lines, line = rnd(pool);
+  p.said[key] = line;
+  setMsg(`<b>${esc(p.name)}</b>: «${esc(line.replace('{L}', L || ''))}»`);
+}
 function chooseLetter(pool, acc) {
   const inP = pool.filter(L => P.tiles.some(t => t.letter && !t.shown && t.b === L));
   const cands = (inP.length && Math.random() < acc) ? inP : pool;
