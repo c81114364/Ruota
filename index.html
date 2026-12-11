@@ -98,6 +98,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 #msg{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;
   line-height:1.25;padding:4px 10px;background:rgba(0,0,0,.25);border-radius:12px}
 #msg b{color:var(--peach)}
+#msg b.lt{color:var(--gold);font-weight:900;font-size:1.12em;line-height:1}
 
 .pane{display:none;flex-direction:column;min-height:0}
 .pane.show{display:flex;flex:1 1 auto}
@@ -890,7 +891,7 @@ function onKey(L) {
   else if (ph === 'vowel' && isVowel(L)) { G.phase = 'busy'; Sound.click(); callLetter(L, 'V'); }
   else if (isSolving(ph)) { Sound.click(); solveType(L); }
   else if (ph === 'final-pick') {
-    if (G.finalPicks.includes(L)) { setMsg(`Hai già scelto la <b>${L}</b>`); return; }
+    if (G.finalPicks.includes(L)) { setMsg(`Hai già scelto la <b class="lt">${L}</b>`); return; }
     const { c } = finalCounts();
     if ((c < 4 && !isVowel(L)) || (c >= 4 && isVowel(L))) finalPick(L);
   }
@@ -1014,20 +1015,20 @@ async function callLetter(L, kind) {
   const p = cur();
   flashKey(L);
   if (G.used.has(L)) {
-    Sound.buzz(); setMsg(`La <b>${L}</b> è già stata chiamata!`);
+    Sound.buzz(); setMsg(`La <b class="lt">${L}</b> è già stata chiamata!`);
     await sleep(T(1800)); return loseTurn(p, 'errore');
   }
   G.used.add(L);
   const ts = P.tiles.filter(t => t.letter && !t.shown && t.b === L);
   if (!ts.length) {
-    Sound.buzz(); setMsg(`Nessuna <b>${L}</b>!`);
+    Sound.buzz(); setMsg(`Nessuna <b class="lt">${L}</b>!`);
     await sleep(T(1500));
     // il computer commenta solo a volte, per non rallentare troppo
     if (p.cpu && Math.random() < .6) { say(p, 'miss', L); await sleep(T(1400)); }
     return loseTurn(p, 'errore');
   }
   await revealTiles(ts);
-  const n = ts.length, what = n === 1 ? `C'è una <b>${L}</b>` : `Ci sono ${n} <b>${L}</b>`;
+  const n = ts.length, what = n === 1 ? `C'è una <b class="lt">${L}</b>` : `Ci sono ${n} <b class="lt">${L}</b>`;
   if (kind === 'C') {
     if (G.jollySeg) {
       p.jolly++; G.jollyTaken = true; W.dirty = true; Sound.jolly(); renderPlayers();
@@ -1102,7 +1103,8 @@ function say(p, key, L) {
   const last = (p.said = p.said || {})[key];
   const pool = lines.length > 1 ? lines.filter(x => x !== last) : lines, line = rnd(pool);
   p.said[key] = line;
-  setMsg(`<b>${esc(p.name)}</b>: «${esc(line.replace('{L}', L || ''))}»`);
+  // la lettera chiamata in giallo grassetto, come nelle altre schermate
+  setMsg(`<b>${esc(p.name)}</b>: «${esc(line).replace('{L}', L ? `<b class="lt">${L}</b>` : '')}»`);
 }
 function chooseLetter(pool, acc) {
   const inP = pool.filter(L => P.tiles.some(t => t.letter && !t.shown && t.b === L));
