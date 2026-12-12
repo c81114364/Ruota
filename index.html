@@ -1581,7 +1581,7 @@ async function endGame() {
   const list = ranking.map((p, i) => `<div class="rank${p === w ? ' first' : ''}"><span>${i + 1}. ${esc(p.name)}</span><b>${fmt(p.total)}</b></div>`).join('');
   if (TEST) return testDone(ranking);
   if (!w.cpu) {
-    await overlay({ title: `Ha vinto ${esc(w.name)}!`, html: list + `<p>Ora il <b>gioco finale</b>: scegli 4 consonanti e 1 vocale, poi hai ${FINAL_SECONDS} secondi e <b>un solo tentativo</b> per risolvere.</p>`,
+    await overlay({ title: `Ha vinto ${esc(w.name)}!`, html: list + `<p>Ora il <b>gioco finale</b>: scegli 4 consonanti e 1 vocale, poi hai ${FINAL_SECONDS} secondi per pensarci; quando tocchi <b>RISOLVI</b> ne hai altri ${FINAL_SECONDS} e <b>un solo tentativo</b> per scrivere la frase.</p>`,
       buttons: [{ label: 'Al gioco finale!', primary: true }] });
     return finalRound(w);
   }
@@ -1612,8 +1612,22 @@ async function finalPick(L) {
   await revealTiles(P.tiles.filter(t => t.letter && !t.shown && G.finalPicks.includes(t.b)));
   await sleep(T(600));
   if (!hiddenTiles().length) return finalResult(true);
-  setMsg(`Hai <b>${FINAL_SECONDS} secondi</b> e un solo tentativo: completa la frase!`);
+  // prima 60 secondi per pensarci, con il solo tasto RISOLVI; toccandolo ne partono altri 60 per scrivere
+  G.phase = 'final-think';
+  const box = $('#rapid-btns'); box.innerHTML = '';
+  const b = document.createElement('button'); b.className = 'buzz'; b.textContent = 'RISOLVI';
+  b.addEventListener('click', finalBuzz); box.appendChild(b);
+  $('#rapid-info').innerHTML = '';
+  showPane('rapid');
+  setMsg(`<b>${FINAL_SECONDS} secondi</b> per pensarci: quando sei pronto tocca <b>RISOLVI</b> e ne avrai altri ${FINAL_SECONDS} per scrivere`);
+  startTimer(FINAL_SECONDS, () => { if (G.phase === 'final-think') { G.phase = 'busy'; finalResult(false); } });
+}
+function finalBuzz() {
+  if (!G || G.phase !== 'final-think') return;
+  Sound.init(); Sound.click();
+  setMsg(`Altri <b>${FINAL_SECONDS} secondi</b> e un solo tentativo: completa la frase!`);
   enterSolve('final');
+  G.keyLockUntil = performance.now() + 500;   // evita che il tocco su RISOLVI finisca su un tasto
   startTimer(FINAL_SECONDS, () => { if (G.phase === 'final-solve') { G.phase = 'busy'; finalResult(false); } });
 }
 function startTimer(sec, onExpire) {
@@ -1711,7 +1725,7 @@ const RULES_HTML = `<ul>
   <li>Quando pensi di sapere la frase premi <b>Risolvi</b> e completa le caselle (tocca una casella per correggerla).</li>
   <li>Solo chi indovina il tabellone porta il parziale nel <b>totale</b>, più <b>${fmt(SOLVE_BONUS)}</b> di premio. Gli altri perdono il parziale.</li>
   <li>La <b>terza manche</b> è la rapida: niente ruota, le lettere compaiono una al secondo (nei primi ${RAPID_FLASH} secondi spariscono subito). Premi <b>PRENOTO</b> e completa la frase. Se sbagli non puoi più prenotarti; gli avversari rispondono quando è scoperto l'80% delle lettere.</li>
-  <li>Alla fine chi ha più soldi gioca il <b>gioco finale</b>: 4 consonanti, 1 vocale e ${FINAL_SECONDS} secondi per un solo tentativo di risposta.</li>
+  <li>Alla fine chi ha più soldi gioca il <b>gioco finale</b>: 4 consonanti e 1 vocale, poi ${FINAL_SECONDS} secondi per pensarci e, dopo aver toccato RISOLVI, altri ${FINAL_SECONDS} per un solo tentativo di risposta.</li>
   <li>Accenti e apostrofi non contano: basta la lettera.</li></ul>`;
 
 function openRules() { return overlay({ title: 'Come si gioca', html: RULES_HTML, buttons: [{ label: 'Ho capito', primary: true }] }); }
@@ -1841,6 +1855,7 @@ function init() {
       return;
     }
     if (!G) return;
+    if (G.phase === 'final-think' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) finalBuzz(); return; }
     if (G.phase === 'rapid' && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault(); const h = G.players.find(p => !p.cpu && !G.rapid.locked.has(p)); if (h) rapidBuzz(h); return;
     }
