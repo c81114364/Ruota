@@ -139,9 +139,11 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 #rapid-info b{color:var(--gold)}
 
 #p-keys{justify-content:flex-end;gap:6px;padding-bottom:2px}
-.krow{display:flex;gap:5px;justify-content:center}
-.key{flex:1 1 0;max-width:48px;min-width:0;min-height:62px;border:none;border-radius:9px;padding:0;
-  background:var(--cream);color:var(--ink);font-size:26px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#keys{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0;justify-content:flex-end}
+.krow{display:flex;gap:7px;justify-content:center;flex:1 1 0;min-height:44px;max-height:78px}
+.krow.kvow{margin-bottom:9px;padding-bottom:9px;border-bottom:2px dashed rgba(247,198,201,.35);box-sizing:content-box}
+.key{flex:1 1 0;min-width:0;min-height:0;border:none;border-radius:11px;padding:0;
+  background:var(--cream);color:var(--ink);font-size:30px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.3);touch-action:manipulation}
 .key.vow{background:#f7c6c9}
 .key:disabled{opacity:.3;box-shadow:none}
 .key.flash{background:var(--sky)!important;color:var(--ink)!important;opacity:1!important;transform:scale(1.12)}
@@ -184,7 +186,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 .firma{text-align:right;font-style:italic;margin-top:12px;color:var(--peach)}
 
 /* ---------- Schermo largo (PC) ---------- */
-@media (max-height:760px){ .key{min-height:52px;font-size:23px} }
+@media (max-height:760px){ .key{font-size:25px} #keys{gap:5px} .krow{min-height:36px;gap:6px} .krow.kvow{margin-bottom:4px;padding-bottom:5px} }
 @media (min-width:900px) and (orientation:landscape){
   #game{flex-direction:row;padding:18px;gap:18px}
   #left{flex:1 1 auto;justify-content:center;gap:12px}
@@ -287,9 +289,11 @@ const PREMI = [
    ===================================================================== */
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
+// versione: la scrive costruisci.py (impronta di gioco e frasi), serve all'aggiornamento automatico
+const VERSIONE = 'a8a31aed30bc';
 const TEST = 0;   // versione finale: niente collaudo automatico
 let TESTLEFT = TEST;
-const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHJKLMNPQRSTVWXYZ';
+const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHLMNPQRSTVZ';
 const ACC = {'À':'A','Á':'A','È':'E','É':'E','Ì':'I','Í':'I','Ò':'O','Ó':'O','Ù':'U','Ú':'U'};
 const base = ch => ACC[ch] || ch;
 const isLetter = ch => /^[A-Z]$/.test(base(ch));
@@ -735,7 +739,7 @@ function showPane(name) {
    ===================================================================== */
 function makePuzzle(ph) {
   const tiles = [...ph.text].filter(ch => ch !== ' ').map((ch, i) => ({
-    i, ch, b: base(ch), letter: isLetter(ch), shown: !isLetter(ch), lit: false, typed: null, el: null }));
+    i, ch, b: base(ch), letter: isLetter(ch), shown: !isLetter(ch) || 'JKWXY'.includes(base(ch)), lit: false, typed: null, el: null }));
   return { text: ph.text, cat: ph.cat, title: ph.title, info: ph.info, tiles };
 }
 
@@ -1022,15 +1026,18 @@ function setupWheelDrag() {
    ===================================================================== */
 function buildKeys() {
   const box = $('#keys'); box.innerHTML = '';
-  for (const row of ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']) {
-    const r = document.createElement('div'); r.className = 'krow';
+  // vocali in alto, consonanti italiane in ordine alfabetico; J K W X Y sono già scoperte sul tabellone
+  const ROWS = ['AEIOU', 'BCDF', 'GHLM', 'NPQR', 'STVZ'];
+  const mk = (row, cls) => {
+    const r = document.createElement('div'); r.className = 'krow ' + cls;
     for (const L of row) {
       const b = document.createElement('button');
       b.className = 'key' + (isVowel(L) ? ' vow' : ''); b.textContent = L; b.dataset.k = L;
       b.addEventListener('click', () => onKey(L)); r.appendChild(b);
     }
     box.appendChild(r);
-  }
+  };
+  ROWS.forEach((row, i) => mk(row, i === 0 ? 'kvow' : 'kcons'));
 }
 function finalCounts() { const c = G.finalPicks.filter(x => !isVowel(x)).length; return { c, v: G.finalPicks.length - c }; }
 
@@ -1682,6 +1689,38 @@ function overlay({ title, html, buttons = [{ label: 'OK', primary: true }] }) {
   });
 }
 
+/* =====================================================================
+   AGGIORNAMENTO AUTOMATICO (solo sul sito)
+   Quando l'app torna in primo piano, e ogni 5 minuti mentre è sulla schermata iniziale,
+   si guarda se sul sito c'è una versione nuova. Se c'è, la pagina si ricarica da sola,
+   ma solo sulla schermata iniziale senza finestre aperte: mai durante una partita.
+   ===================================================================== */
+const Aggiorna = {
+  nuova: false, inCorso: false, ultimo: 0,
+  attivo: () => location.protocol === 'https:' && /^[0-9a-f]{12}$/.test(VERSIONE) && !TEST,
+  async controlla(minimo = 60000) {
+    if (!this.attivo() || this.nuova || this.inCorso || document.hidden || Date.now() - this.ultimo < minimo) return;
+    this.inCorso = true; this.ultimo = Date.now();
+    try {
+      // indirizzo sempre diverso: così non risponde la copia salvata sul telefono
+      const r = await fetch('index.html?controllo=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) {
+        const m = (await r.text()).match(/const VERSIONE = '([0-9a-f]{12})'/);
+        if (m && m[1] !== VERSIONE) this.nuova = true;
+      }
+    } catch (e) {}   // niente rete: si riprova più tardi
+    this.inCorso = false; this.ricarica();
+  },
+  ricarica() {
+    if (!this.nuova || document.hidden || !$('#home').classList.contains('active') || $('#overlay').classList.contains('show')) return;
+    // al massimo una ricarica ogni 10 minuti: con rete lenta potrebbe tornare la copia vecchia
+    let t = 0; try { t = +sessionStorage.getItem('ruota-ricarica') || 0; } catch (e) {}
+    if (Date.now() - t < 600000) return;
+    try { sessionStorage.setItem('ruota-ricarica', String(Date.now())); } catch (e) {}
+    location.reload();
+  }
+};
+
 function goHome() {
   GAME_TOKEN++; PAUSED = false;
   if (G && G.timer) clearInterval(G.timer);
@@ -1689,6 +1728,7 @@ function goHome() {
   showScreen('home'); updateHome();
 }
 function updateHome() {
+  Aggiorna.ricarica();
   const d = SaveGame.load(), b = $('#h-cont');
   b.style.display = d ? '' : 'none';
   if (d) b.querySelector('small').textContent = d.stage === 'final' ? 'gioco finale' : `manche ${d.G.round} di ${d.G.rounds}`;
@@ -1726,6 +1766,7 @@ const RULES_HTML = `<ul>
   <li>Solo chi indovina il tabellone porta il parziale nel <b>totale</b>, più <b>${fmt(SOLVE_BONUS)}</b> di premio. Gli altri perdono il parziale.</li>
   <li>La <b>terza manche</b> è la rapida: niente ruota, le lettere compaiono una al secondo (nei primi ${RAPID_FLASH} secondi spariscono subito). Premi <b>PRENOTO</b> e completa la frase. Se sbagli non puoi più prenotarti; gli avversari rispondono quando è scoperto l'80% delle lettere.</li>
   <li>Alla fine chi ha più soldi gioca il <b>gioco finale</b>: 4 consonanti e 1 vocale, poi ${FINAL_SECONDS} secondi per pensarci e, dopo aver toccato RISOLVI, altri ${FINAL_SECONDS} per un solo tentativo di risposta.</li>
+  <li>Le lettere straniere (J, K, W, X, Y) sono già scoperte sul tabellone fin dall'inizio.</li>
   <li>Accenti e apostrofi non contano: basta la lettera.</li></ul>`;
 
 function openRules() { return overlay({ title: 'Come si gioca', html: RULES_HTML, buttons: [{ label: 'Ho capito', primary: true }] }); }
@@ -1878,11 +1919,14 @@ function init() {
       openPauseMenu();
     }
     Awake.update();   // il sistema toglie il blocco quando l'app va in secondo piano: al ritorno si richiede
+    if (!document.hidden) Aggiorna.controlla(15000);
   });
   // ogni tocco o tasto conta come "Fausto è lì"; ogni 20 secondi si controlla se è passato troppo tempo
   document.addEventListener('pointerdown', () => Awake.touch(), true);
   document.addEventListener('keydown', () => Awake.touch(), true);
   setInterval(() => Awake.update(), 20000);
+  setInterval(() => { if ($('#home').classList.contains('active')) Aggiorna.controlla(300000); Aggiorna.ricarica(); }, 30000);
+  setTimeout(() => Aggiorna.controlla(0), 5000);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   // online (GitHub Pages) il gioco si installa e funziona anche senza rete
   try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js'); } catch (e) {}
