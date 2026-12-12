@@ -299,7 +299,7 @@ const FREQ = {E:11.8,A:11.7,I:11.3,O:9.8,U:3.0,N:6.9,L:6.5,R:6.4,T:5.6,S:5.0,C:4
   G:1.6,H:1.5,F:1.1,B:0.9,Z:0.5,Q:0.5,J:.05,K:.05,W:.05,X:.05,Y:.05};
 const VOWEL_COST = 500, SOLVE_BONUS = 1000, ROWS = 4, PHONE_COLS = 11, FINAL_SECONDS = 60;
 // 5 manche; la terza è la manche rapida, senza ruota
-const ROUNDS = 5, RAPID_ROUND = 3, RAPID_FLASH = 15, RAPID_CPU_FROM = .8, RAPID_ANSWER_SECS = 30;
+const ROUNDS = 5, RAPID_ROUND = 3, RAPID_FLASH = 15, RAPID_CPU_FROM = .8, RAPID_ANSWER_SECS = 60;
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
