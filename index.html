@@ -558,7 +558,8 @@ const SEG_COLORS = ['#ec8f95', '#f6b47a', '#8fd3c7', '#a99be6', '#ffd27a', '#7ab
 // spicchio d'argento: 1.000 € per il numero della manche (1, 2, 4, 5 → fino a 5.000 €)
 const silverValue = () => 1000 * Math.min(Math.max(G ? G.round : 1, 1), ROUNDS);
 // fisica della ruota: frenata costante, quasi senza casualità, così si può provare a mirare
-const MIN_TURNS = 1.5, MAX_TURNS = 4, DECEL = 1.3, SPIN_NOISE = .015, POWER_PERIOD = 1100;
+// i giri del giocatore arrivano al massimo a HUMAN_MAX_TURNS (più lenti di quelli del computer)
+const MIN_TURNS = 1.5, MAX_TURNS = 4, HUMAN_MAX_TURNS = 2.75, DECEL = 1.3, SPIN_NOISE = .015, POWER_PERIOD = 1100;
 
 const cur = () => G.players[G.current];
 const isSolving = ph => ph === 'solve' || ph === 'final-solve' || ph === 'rapid-solve';
@@ -787,9 +788,9 @@ function flap(dir = 1) {
 }
 
 // power 0..1 → da MIN_TURNS a MAX_TURNS giri; frenata costante: angolo = totale × (1 − (1−u)²)
-function spinWheel(power, dir, scale = SPEED) {
+function spinWheel(power, dir, scale = SPEED, maxTurns = MAX_TURNS) {
   return new Promise(res => {
-    const total = (MIN_TURNS + power * (MAX_TURNS - MIN_TURNS)) * 2 * Math.PI * (1 + (Math.random() * 2 - 1) * SPIN_NOISE);
+    const total = (MIN_TURNS + power * (maxTurns - MIN_TURNS)) * 2 * Math.PI * (1 + (Math.random() * 2 - 1) * SPIN_NOISE);
     const physSec = Math.sqrt(2 * DECEL * total) / DECEL;
     const dur = Math.max(TEST ? 20 : 0, physSec * 1000 * scale);
     const a0 = W.angle, t0 = performance.now(), tok = GAME_TOKEN;
@@ -953,7 +954,7 @@ function showActions() {
 async function humanSpin(power, dir = 1) {
   G.phase = 'spinning'; $('#b-dospin').disabled = true; $('#b-wback').disabled = true;
   setMsg('La ruota gira…');
-  const seg = await spinWheel(power, dir || 1, 1);   // i giri del giocatore hanno sempre la stessa fisica
+  const seg = await spinWheel(power, dir || 1, 1, HUMAN_MAX_TURNS);   // i giri del giocatore hanno sempre la stessa fisica
   afterSpin(seg);
 }
 // pulsante GIRA: tenendolo premuto la forza sale e scende; quando lo lasci, quella è la spinta
@@ -997,12 +998,16 @@ async function handleSegment(seg) {
     await sleep(T(1700));
     // il presentatore commenta i casi speciali (al massimo uno per volta)
     const allZero = G.players.every(q => !q.round && !q.total);
-    if (p.bk) await hostSay('twoBk', { N: p.name });
-    else if (lost && allZero) await hostSay('allZero');
-    else if (lost >= 5000) await hostSay('bigLoss', { X: fmt(lost) });
-    else if (!lost && Math.random() < .5) await hostSay('nothing');
+    // "tutti a zero" solo dalla seconda manche: nella prima sarebbe ovvio
+    let host = '';
+    if (p.bk) host = 'twoBk';
+    else if (lost && allZero && G.round > 1) host = 'allZero';
+    else if (lost >= 5000) host = 'bigLoss';
+    else if (!lost && Math.random() < .5) host = 'nothing';
+    if (host) await hostSay(host, { N: p.name, X: fmt(lost) });
     p.bk = true;   // per riconoscere due bancarotte di fila dello stesso giocatore
-    if (p.cpu) { say(p, 'bankrupt'); await sleep(T(1700)); }
+    // il computer commenta solo a volte, e mai dopo un commento del presentatore
+    if (p.cpu && !host && Math.random() < .5) { say(p, 'bankrupt'); await sleep(T(1700)); }
     return nextPlayer();
   }
   if (seg.t === 'PASSA') {
@@ -1121,7 +1126,7 @@ function say(p, key, L) {
 const HOST = {
   twoBk: ['Due bancarotte di fila: che sfortuna!', 'Ancora Bancarotta! {N}, la ruota ce l\'ha con te!',
           'Bis di Bancarotta per {N}: incredibile!'],
-  allZero: ['Siamo tornati tutti a zero!', 'Tutti a zero: si ricomincia da capo!'],
+  allZero: ['Tutti a zero, come all\'inizio!', 'Siamo tornati tutti a zero, come all\'inizio!'],
   nothing: ['Poco male: non c\'era niente da perdere!', 'Per fortuna le tasche erano già vuote!'],
   bigLoss: ['Che botta: {X} andati in fumo!', '{X} persi in un colpo solo!'],
   many: ['Ben {K} {L}: che raccolto!', '{K} {L} in un colpo solo: bel colpo!'],
