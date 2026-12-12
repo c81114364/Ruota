@@ -358,8 +358,10 @@ const Store = {
     if (!Array.isArray(d.used)) d.used = [];
     d.stats = Object.assign({ games: 0, wins: 0, best: 0, finals: 0 }, d.stats || {});
     d.settings = Object.assign({ name: NOME_TITOLO, p2: 'cpu', p2name: '', diff: 'normale',
-      speed: 'normale', sound: true }, d.settings || {});
+      speed: 'lenta', sound: true }, d.settings || {});
     delete d.settings.rounds;
+    // dal 12/12/2026 la velocità predefinita è "lento": chi aveva ancora quella vecchia passa a lento, una volta sola
+    if (!d.speedLenta) { if (d.settings.speed === 'normale') d.settings.speed = 'lenta'; d.speedLenta = true; }
     if (typeof d.seenDedica !== 'boolean') d.seenDedica = false;
   },
   save() { if (TEST) return; try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} }
@@ -1556,8 +1558,8 @@ async function openSettings() {
     <div class="set"><label>Il tuo nome</label><input id="set-name" maxlength="14" value="${esc(s.name)}"></div>
     <div class="set"><label>Avversari</label>${seg('p2', [['cpu', '2 computer'], ['umano', '1 persona + 1 computer']])}</div>
     <div class="set" id="set-p2wrap"><label>Nome del secondo giocatore</label><input id="set-p2name" maxlength="14" value="${esc(s.p2name)}" placeholder="Giocatore 2"></div>
-    <div class="set"><label>Bravura del computer</label>${seg('diff', [['facile', 'Facile'], ['normale', 'Normale'], ['difficile', 'Difficile']])}</div>
-    <div class="set"><label>Velocità del computer</label>${seg('speed', [['lenta', 'Lenta'], ['normale', 'Normale'], ['veloce', 'Veloce']])}</div>
+    <div class="set"><label>Bravura del computer</label>${seg('diff', [['facile', 'Facile'], ['normale', 'Medio'], ['difficile', 'Difficile']])}</div>
+    <div class="set"><label>Velocità del computer</label>${seg('speed', [['lenta', 'Lento'], ['normale', 'Medio'], ['veloce', 'Veloce']])}</div>
     <div class="set"><label>Suoni</label>${seg('sound', [[true, 'Sì'], [false, 'No']])}</div>`,
     buttons: [{ label: 'Salva', primary: true }, { label: 'Annulla' }] });
   const togglep2 = () => { $('#set-p2wrap').style.display = tmp.p2 === 'umano' ? '' : 'none'; };
