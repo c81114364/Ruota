@@ -98,6 +98,8 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 #msg{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;
   line-height:1.25;padding:4px 10px;background:rgba(0,0,0,.25);border-radius:12px}
 #msg b{color:var(--peach)}
+#msg .host{font-style:italic}
+.card .host{font-style:italic;color:var(--peach);font-weight:700}
 #msg b.lt{color:var(--peach);font-weight:900;font-size:1.12em;line-height:1}
 
 .pane{display:none;flex-direction:column;min-height:0}
@@ -984,6 +986,7 @@ async function afterSpin(seg) {
 async function handleSegment(seg) {
   const p = cur();
   G.jollySeg = false;
+  if (seg.t !== 'BANCAROTTA') p.bk = false;
   if (seg.t === 'BANCAROTTA') {
     Sound.jingleBad(); setMsg(`<b>Bancarotta!</b>`);
     await sleep(T(1200));
@@ -992,6 +995,13 @@ async function handleSegment(seg) {
     const lost = p.round + p.total; p.round = 0; p.total = 0; renderPlayers();
     setMsg(`<b>Bancarotta!</b> ${esc(p.name)} perde tutto: ${fmt(lost)}`);
     await sleep(T(1700));
+    // il presentatore commenta i casi speciali (al massimo uno per volta)
+    const allZero = G.players.every(q => !q.round && !q.total);
+    if (p.bk) await hostSay('twoBk', { N: p.name });
+    else if (lost && allZero) await hostSay('allZero');
+    else if (lost >= 5000) await hostSay('bigLoss', { X: fmt(lost) });
+    else if (!lost && Math.random() < .5) await hostSay('nothing');
+    p.bk = true;   // per riconoscere due bancarotte di fila dello stesso giocatore
     if (p.cpu) { say(p, 'bankrupt'); await sleep(T(1700)); }
     return nextPlayer();
   }
@@ -1041,6 +1051,7 @@ async function callLetter(L, kind) {
   else setMsg(what + '.');
   G.jollySeg = false;
   await sleep(T(1200));
+  if (kind === 'C' && n >= 4) await hostSay('many', { K: n, L }, 1300);
   if (!hiddenTiles().length) return roundWon(p);
   continueTurn();
 }
@@ -1106,6 +1117,23 @@ function say(p, key, L) {
   // la lettera chiamata in grassetto, dello stesso colore dei nomi
   setMsg(`<b>${esc(p.name)}</b>: «${esc(line).replace('{L}', L ? `<b class="lt">${L}</b>` : '')}»`);
 }
+/* ---------- Il presentatore: commenti nelle situazioni speciali ---------- */
+const HOST = {
+  twoBk: ['Due bancarotte di fila: che sfortuna!', 'Ancora Bancarotta! {N}, la ruota ce l\'ha con te!',
+          'Bis di Bancarotta per {N}: incredibile!'],
+  allZero: ['Siamo tornati tutti a zero!', 'Tutti a zero: si ricomincia da capo!'],
+  nothing: ['Poco male: non c\'era niente da perdere!', 'Per fortuna le tasche erano già vuote!'],
+  bigLoss: ['Che botta: {X} andati in fumo!', '{X} persi in un colpo solo!'],
+  many: ['Ben {K} {L}: che raccolto!', '{K} {L} in un colpo solo: bel colpo!'],
+  fewLetters: ['Con così poche lettere? Complimenti!', 'Risolta quasi a tabellone vuoto!'],
+  overtake: ['Sorpasso! Ora in testa c\'è {N}.', 'Cambio al comando: passa in testa {N}!']
+};
+function hostLine(key, v = {}) {
+  return esc(rnd(HOST[key])).replace('{N}', esc(v.N || '')).replace('{X}', v.X || '')
+    .replace('{K}', v.K || '').replace('{L}', v.L ? `<b class="lt">${v.L}</b>` : '');
+}
+async function hostSay(key, v, ms = 1700) { setMsg(`<span class="host">🎤 ${hostLine(key, v)}</span>`); await sleep(T(ms)); }
+
 function chooseLetter(pool, acc) {
   const inP = pool.filter(L => P.tiles.some(t => t.letter && !t.shown && t.b === L));
   const cands = (inP.length && Math.random() < acc) ? inP : pool;
@@ -1346,6 +1374,9 @@ async function roundWon(p) {
   clearInterval(G.timer); restoreRoundLabel();
   if (TEST) G.log.solves.push({ who: p.name, frac: +revealedFrac().toFixed(2), turns: G.turns, rapid: G.round === RAPID_ROUND });
   P.tiles.forEach(t => { t.typed = null; t.flashOn = false; }); G.solve = null;
+  // commenti del presentatore: risolta con poche lettere, o sorpasso in classifica
+  const fracBefore = revealedFrac(), others = G.players.filter(q => q !== p);
+  const bestOther = Math.max(...others.map(q => q.total)), wasBehind = p.total <= bestOther;
   for (const t of hiddenTiles()) { t.shown = true; paintTile(t, true); }
   if (p.cpu) Sound.ding(); else Sound.jingleWin();   // la fanfara solo per i giocatori umani
   // solo chi indovina porta il parziale nel totale, più il premio del tabellone
@@ -1355,8 +1386,11 @@ async function roundWon(p) {
   renderPlayers();
   setMsg(`<b>${esc(p.name)}</b> ha indovinato! +${fmt(gained)}`);
   await sleep(T(1300));
+  const host = (wasBehind && bestOther > 0 && p.total > bestOther) ? hostLine('overtake', { N: p.name })
+    : (fracBefore < .35 ? hostLine('fewLetters') : '');
   await overlay({ title: p.cpu ? `Indovina ${esc(p.name)}` : `Bravo ${esc(p.name)}!`,
-    html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>${part ? `Parziale <b>${fmt(part)}</b> + ` : ''}<b>${fmt(SOLVE_BONUS)}</b> per il tabellone vanno nel totale: ${p.cpu ? 'ora ha' : 'ora hai'} <b>${fmt(p.total)}</b></p>`,
+    html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>${part ? `Parziale <b>${fmt(part)}</b> + ` : ''}<b>${fmt(SOLVE_BONUS)}</b> per il tabellone vanno nel totale: ${p.cpu ? 'ora ha' : 'ora hai'} <b>${fmt(p.total)}</b></p>` +
+      (host ? `<p class="host">🎤 ${host}</p>` : ''),
     buttons: [{ label: G.round < G.rounds ? 'Prossima manche' : 'Vai alla classifica', primary: true }] });
   nextRound();
 }

@@ -644,7 +644,7 @@ const ARCHIVIO = [
   "La cartomante legge i tarocchi|Predice il futuro, dice lei"
 ]],
 ['CITTÀ DI CENTO', [
-  "Il Guercino pittore di Cento|Il più famoso dei centesi|Giovanni Francesco Barbieri, nato a Cento nel 1591 e morto a Bologna nel 1666",
+  "Il Guercino pittore barocco|Il più famoso dei centesi|Giovanni Francesco Barbieri, nato a Cento nel 1591 e morto a Bologna nel 1666",
   "Guercino per via dello strabismo|L'origine di un soprannome|Da neonato, dice la tradizione, si spaventò per un grido e un occhio gli rimase storto",
   "Il Guercino fonda una scuola di pittura|Cento, 1617|Ci restò a lavorare fino al 1642",
   "Gli affreschi di Casa Pannini|Paesaggi del giovane Guercino, 1615-1617|Nel 1840 furono staccati dai muri e trasportati su tela",
@@ -709,4 +709,4 @@ const ARCHIVIO = [
   "Auguri di buone feste|Si fanno a fine dicembre"
 ]],
 // ['DI FAMIGLIA', [ "Frase di casa|Titolo del tabellone|nota facoltativa" ]],
-];
+];
