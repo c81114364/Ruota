@@ -98,7 +98,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 #msg{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;
   line-height:1.25;padding:4px 10px;background:rgba(0,0,0,.25);border-radius:12px}
 #msg b{color:var(--peach)}
-#msg b.lt{color:var(--gold);font-weight:900;font-size:1.12em;line-height:1}
+#msg b.lt{color:var(--peach);font-weight:900;font-size:1.12em;line-height:1}
 
 .pane{display:none;flex-direction:column;min-height:0}
 .pane.show{display:flex;flex:1 1 auto}
@@ -1103,7 +1103,7 @@ function say(p, key, L) {
   const last = (p.said = p.said || {})[key];
   const pool = lines.length > 1 ? lines.filter(x => x !== last) : lines, line = rnd(pool);
   p.said[key] = line;
-  // la lettera chiamata in giallo grassetto, come nelle altre schermate
+  // la lettera chiamata in grassetto, dello stesso colore dei nomi
   setMsg(`<b>${esc(p.name)}</b>: «${esc(line).replace('{L}', L ? `<b class="lt">${L}</b>` : '')}»`);
 }
 function chooseLetter(pool, acc) {
