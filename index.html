@@ -98,8 +98,6 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 #msg{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;
   line-height:1.25;padding:4px 10px;background:rgba(0,0,0,.25);border-radius:12px}
 #msg b{color:var(--peach)}
-#msg .host{font-style:italic}
-.card .host{font-style:italic;color:var(--peach);font-weight:700}
 #msg b.lt{color:var(--peach);font-weight:900;font-size:1.12em;line-height:1}
 
 .pane{display:none;flex-direction:column;min-height:0}
@@ -1132,7 +1130,7 @@ function hostLine(key, v = {}) {
   return esc(rnd(HOST[key])).replace('{N}', esc(v.N || '')).replace('{X}', v.X || '')
     .replace('{K}', v.K || '').replace('{L}', v.L ? `<b class="lt">${v.L}</b>` : '');
 }
-async function hostSay(key, v, ms = 1700) { setMsg(`<span class="host">🎤 ${hostLine(key, v)}</span>`); await sleep(T(ms)); }
+async function hostSay(key, v, ms = 1700) { setMsg(hostLine(key, v)); await sleep(T(ms)); }
 
 function chooseLetter(pool, acc) {
   const inP = pool.filter(L => P.tiles.some(t => t.letter && !t.shown && t.b === L));
@@ -1390,7 +1388,7 @@ async function roundWon(p) {
     : (fracBefore < .35 ? hostLine('fewLetters') : '');
   await overlay({ title: p.cpu ? `Indovina ${esc(p.name)}` : `Bravo ${esc(p.name)}!`,
     html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>${part ? `Parziale <b>${fmt(part)}</b> + ` : ''}<b>${fmt(SOLVE_BONUS)}</b> per il tabellone vanno nel totale: ${p.cpu ? 'ora ha' : 'ora hai'} <b>${fmt(p.total)}</b></p>` +
-      (host ? `<p class="host">🎤 ${host}</p>` : ''),
+      (host ? `<p>${host}</p>` : ''),
     buttons: [{ label: G.round < G.rounds ? 'Prossima manche' : 'Vai alla classifica', primary: true }] });
   nextRound();
 }
