@@ -72,6 +72,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 .pl .tt b{font-size:16px;font-weight:800;color:var(--gold)}
 @media (max-width:380px){ .pl .tt{font-size:10px} .pl .tt b{font-size:14px} }
 .pl .jl{color:var(--gold)}
+.pl .cr{font-size:.9em}
 #catbar{display:flex;align-items:center;gap:8px}
 #round-label{font-size:13px;opacity:.8;white-space:nowrap;min-width:64px}
 #round-label.timer{font-size:20px;font-weight:800;color:var(--gold);opacity:1}
@@ -507,8 +508,9 @@ const BOARD = { cols: PHONE_COLS };
 const W = { angle: 0, size: 0 };
 
 const PROFILES = {
+  // avversari computer: due pescati a caso a ogni partita (name = nome mostrato)
   // Dante: solenne, cita la Commedia. Boccaccio: allegro, cita il Decameron.
-  dante: { acc: .64, thr: .60, risk: .04, vowel: .35, think: 1000,
+  dante: { name: 'Dante', acc: .64, thr: .60, risk: .04, vowel: .35, think: 1000, rapid: .28, rapidOk: .9,
     say: { letter: ['La {L}, se m\'è concesso.', 'Direi la {L}.', 'Mi affido alla {L}.',
                     'La {L}, e più non dimandare.', 'Virgilio mi suggerisce la {L}.',
                     'Con l\'aiuto di Beatrice: la {L}.', 'La {L}, in rima e con misura.',
@@ -541,7 +543,7 @@ const PROFILES = {
                   'Fortuna volve sua spera: giro!', 'Nel mezzo del cammin… giro la ruota.',
                   'L\'amor che move il sole, e questa ruota.', 'Giro, come le sfere celesti.',
             'Giro, e che il Cielo m\'assista.', 'Ruota, guidami come Virgilio.', 'Giro con la gravità di un poeta.', 'Gira, come gira il Primo Mobile.', 'Che la ruota mi sia benigna.', 'Gira, ruota, per i nove cieli!'] } },
-  boccaccio: { acc: .54, thr: .50, risk: .30, vowel: .18, think: 750,
+  boccaccio: { name: 'Boccaccio', acc: .54, thr: .50, risk: .30, vowel: .18, think: 750, rapid: .38, rapidOk: .75,
     say: { letter: ['Una bella {L}!', 'Ci metto la {L}, e via!', 'La {L}, scommettiamo?',
                     'La {L}, come in una bella novella!', 'Dico la {L}, e ridiamoci su.',
                     'La {L}! Me l\'ha suggerita Calandrino.', 'Ecco la {L}, fresca fresca!',
@@ -571,7 +573,128 @@ const PROFILES = {
            spin: ['Gira, gira!', 'Forza ruota!', 'Vai, ruota, raccontami una storia!',
                   'Fortuna, aiutami tu!', 'Gira, che la giornata sia allegra!',
                   'Gira, che stasera si fa festa!',
-            'Gira e fammi ridere!', 'Ruota, fammi un regalo!', 'Forza, forza, che si vince!', 'Ruota mia, portami fortuna!', 'Gira come in una bella danza!', 'Dai, che la Fortuna è dalla mia!'] } }
+            'Gira e fammi ridere!', 'Ruota, fammi un regalo!', 'Forza, forza, che si vince!', 'Ruota mia, portami fortuna!', 'Gira come in una bella danza!', 'Dai, che la Fortuna è dalla mia!'] } },
+  // Petrarca: malinconico e perfezionista, innamorato di Laura, cita il Canzoniere.
+  petrarca: { name: 'Petrarca', acc: .63, thr: .60, risk: .08, vowel: .32, think: 1100, rapid: .26, rapidOk: .9,
+    say: { letter: ['La {L}, sospirando.', 'Con un sospiro: la {L}.', 'La {L}, in rime sparse.',
+                    'Solo e pensoso, scelgo la {L}.', 'Laura approverebbe la {L}.',
+                    'La {L}, limata come un sonetto.', 'Ci ho pensato a passi tardi e lenti: la {L}.',
+                    'La {L}, e temo, e spero.', 'Dal mio studio di Valchiusa: la {L}.',
+                    'La {L}, e la ricopio in bella.', 'Dopo lunga revisione: la {L}.',
+                    'La {L}, per amor di Laura.', 'Me la suggerisce Cicerone: la {L}.',
+                    'La {L}, con la grazia di un sonetto.', 'Penso, ripenso, e dico la {L}.',
+                    'La {L}, dolce come l\'aura.'],
+           vowel: ['Compro una vocale, sospirando: la {L}.', 'Una vocale per Laura: la {L}.',
+                   'La {L}, vocale chiara, fresca e dolce.', 'Vocale ben limata: la {L}.',
+                   'Compro la {L}, da poeta laureato.', 'Spendo con malinconia: la {L}.',
+                   'Una vocale, come una rima sparsa: la {L}.', 'Un\'altra vocale per il Canzoniere: la {L}.',
+                   'La {L}, d\'oro come i capei di Laura.', 'Lo vuole l\'alloro: la {L}.'],
+           solve: ['Erano i capei d\'oro… e la so: risolvo!', 'Benedetto sia \'l giorno: risolvo!',
+                   'Ho limato la risposta: risolvo.', 'Chiare, fresche e dolci parole: risolvo!',
+                   'L\'ho vista come vidi Laura: risolvo!', 'Dal Monte Ventoso si vede tutto: risolvo!',
+                   'Mi merito l\'alloro: risolvo!', 'La so, la so: risolvo con dolcezza.',
+                   'Pace trovo, finalmente: risolvo!', 'Dopo tanto pensare: risolvo.'],
+           wrong: ['Veggio \'l meglio, et al peggior m\'appiglio.', 'Di me medesmo meco mi vergogno.',
+                   'Quanto piace al mondo è breve sogno.', 'O viva morte, o dilectoso male!',
+                   'Ahimè, era un altro sonetto.', 'Errore da correggere nel Canzoniere.',
+                   'Laura non mi guarda più.', 'Tornerò a Valchiusa a riflettere.',
+                   'Sbagliato: mi ritiro ad Arquà.', 'Persino il mio gatto lo sapeva.'],
+           miss: ['Cosa bella e mortal passa e non dura.', 'Niente {L}, e sospiro.',
+                  'La {L} fugge come la vita.', 'Ahimè, la {L} non c\'è.',
+                  'La {L} è lontana, come Laura.', 'Niente {L}: temo, e spero ancora.',
+                  'Niente {L}: ne farò un sonetto triste.', 'Pace non trovo, e neanche la {L}.'],
+           bankrupt: ['La vita fugge e non s\'arresta un\'ora.', 'Questo nostro caduco e fragil bene…',
+                      'O ciechi, il tanto affaticar che giova?', 'Lasso me, tutto perduto!',
+                      'Mi resta solo la corona d\'alloro.', 'I\' vo gridando: pace, pace, pace.',
+                      'Che amarezza: tornerò a Valchiusa.', 'Tutto perduto, ma non la poesia.'],
+           pass: ['Passo, a passi tardi e lenti.', 'Passo, e vado a meditare a Valchiusa.',
+                  'Passo, sospirando.', 'Mi ritiro, solo e pensoso.',
+                  'Passo la mano, con malinconia.', 'Passo, e torno al mio Canzoniere.'],
+           spin: ['Giro, e temo, e spero.', 'Gira, ruota, come gira il mio pensiero.',
+                  'Zefiro torna: giro!', 'Giro, sognando Laura.', 'Gira la ruota, e fugge la vita.',
+                  'Giro, come volgono le stagioni.', 'Chiare, fresche e dolci… giro!',
+                  'Giro, in rime sparse.', 'Ruota, sii dolce come Laura.',
+                  'Giro, e salgo come sul Monte Ventoso.', 'Giro, con un sospiro.',
+                  'Che la ruota mi porti l\'alloro.'] } },
+  // Foscolo: romantico, impetuoso e tormentato, cita Sepolcri, Ortis e sonetti.
+  foscolo: { name: 'Foscolo', acc: .58, thr: .54, risk: .22, vowel: .25, think: 850, rapid: .36, rapidOk: .8,
+    say: { letter: ['La {L}, con spirito guerriero!', 'La {L}, e che il fato decida.',
+                    'Dico la {L}, a fronte alta.', 'La {L}! Lo giuro su Zacinto.',
+                    'La {L}, con impeto romantico.', 'Scelgo la {L}, e non mi pento.',
+                    'La {L}, come scriverebbe Jacopo Ortis.', 'La {L}! Il mio cuore la reclama.',
+                    'La {L}, per Teresa.', 'La {L}, appassionatamente.',
+                    'La {L}, e do lode alla ragione.', 'Dalla nebbia di Londra: la {L}.',
+                    'La {L}, scelta con furore.', 'Con l\'animo in tempesta: la {L}.',
+                    'La {L}, e sia quel che sia!', 'La {L}, da esule fiero.'],
+           vowel: ['Una vocale, con orgoglio: la {L}.', 'Compro la {L}, e al diavolo i debiti!',
+                   'La {L}: anche gli esuli comprano vocali.', 'Una vocale per Teresa: la {L}.',
+                   'La {L}, pagata in sterline.', 'Vocale! La {L}, senza esitare.',
+                   'Spendo senza pensarci: la {L}.', 'La {L}, vocale degna di un carme.',
+                   'Mi indebito ancora: la {L}.', 'Una vocale classica: la {L}.'],
+           solve: ['A egregie cose il forte animo s\'accende: risolvo!', 'Spirito guerriero, avanti: risolvo!',
+                   'Ho l\'ispirazione di un carme: risolvo!', 'La verità mi rugge dentro: risolvo!',
+                   'Lo sento nel cuore: risolvo!', 'Con passione: risolvo!',
+                   'La so come i miei Sepolcri: risolvo!', 'Per la gloria! Risolvo.',
+                   'Ora o mai più: risolvo!', 'Corro ove al cor piace: risolvo!'],
+           wrong: ['Tutto è perduto!', 'Il sacrificio è consumato…',
+                   'Questo di tanta speme oggi mi resta!', 'Ricco di vizi e di virtù… e di errori.',
+                   'Me lo dovevo aspettare, dal fato.', 'Lo spirito guerriero ha fatto cilecca.',
+                   'Teresa, perdonami!', 'Che onta! Torno in esilio.',
+                   'Sbagliato! E il cuore mi si spezza.', 'Ahi, fato avverso!'],
+           miss: ['Niente {L}: fato crudele!', 'La {L} è esule come me.',
+                  'Né più mai toccherò la {L}…', 'Niente {L}, e il cuore sanguina.',
+                  'Anche la {L} mi abbandona.', 'Niente {L}: tutto è perduto.',
+                  'La {L} è rimasta a Zacinto.', 'Ahi, niente {L}!'],
+           bankrupt: ['Il sacrificio è consumato: tutto è perduto!', 'Rovinato, come a Londra coi debiti!',
+                      'All\'ombra de\' cipressi, senza un soldo.', 'Sempre fuggendo di gente in gente…',
+                      'Morte sol mi darà fama e riposo.', 'Un\'altra Campoformio!',
+                      'Solcata ho fronte, e vuota la borsa.', 'A me il fato prescrisse la miseria.'],
+           pass: ['Passo, con fiero sdegno.', 'Passo, e medito sulla sera.',
+                  'Passo: la fatal quiete mi chiama.', 'Passo, ma il mio spirito rugge.',
+                  'Passo, da gentiluomo.', 'Passo, e scrivo una lettera a Lorenzo.'],
+           spin: ['Gira, ruota, col mio spirito guerriero!', 'Giro, e il fato decida!',
+                  'Gira, come il mio cuore in tempesta!', 'Giro con impeto!',
+                  'Ruota, portami a Zacinto.', 'Giro, per la gloria!',
+                  'Gira, ruota, sei la mia Musa.', 'Giro, e non mi volto indietro.',
+                  'Gira, che le Grazie mi assistano!', 'Gira, come la sera che scende.',
+                  'Gira, e non tradirmi come Napoleone!', 'Giro, con fronte solcata.'] } },
+  // Mingardi: allegro, bluesman bolognese, parla in dialetto e cita le sue canzoni.
+  mingardi: { name: 'Mingardi', acc: .54, thr: .52, risk: .26, vowel: .18, think: 700, rapid: .40, rapidOk: .78,
+    say: { letter: ['A vrêv la {L}, grâzie!', 'Dèm la {L}, ràgaz!', 'La {L}, e ciao ràgaz!',
+                    'Ói, la {L}!', 'La {L}, a ritmo di blues!', 'Una {L} come un giro di basso.',
+                    'Datemi della musica… e la {L}!', 'La {L}, con l\'anima soul.',
+                    'A Bulåggna si dice la {L}!', 'La {L}, e via che si balla!',
+                    'La {L}! Benéssum!', 'La {L}, attacca la band!', 'Bån dé! La {L}.',
+                    'La {L}, in do maggiore.', 'La {L}, me la sento nel groove.',
+                    'Un boa nella canoa… e la {L}!'],
+           vowel: ['A vrêv cunprèr la {L}!', 'Compro la {L}, ràgaz!', 'Una vocale da cantare: la {L}!',
+                   'La {L}, che si canta bän!', 'Mo dai, la {L}!', 'La {L}, pagata coi diritti d\'autore!',
+                   'Vocale in falsetto: la {L}!', 'La {L}, offro io come all\'ustarî!',
+                   'Una vocale soul: la {L}!', 'La {L}, per il ritornello!'],
+           solve: ['Benéssum, la so! Risolvo!', 'Ói, ói: risolvo!', 'Socc\'mel, ce l\'ho! Risolvo!',
+                   'Questa la canto a memoria: risolvo!', 'Attacco il ritornello: risolvo!',
+                   'Ràgaz, fermi tutti: risolvo!', 'La so come le strade di Bulåggna: risolvo!',
+                   'È la musica! Risolvo!', 'Finale in crescendo: risolvo!',
+                   'Con un amico vicino, risolvo!'],
+           wrong: ['A n ò brîsa capé!', 'A n al sò brîsa… ho sbagliato.', 'Ho stonato!',
+                   'Che stecca, ràgaz!', 'Mo dai, era quasi giusta!', 'A sån un sfighè!',
+                   'Socc\'mel, che figuraccia!', 'Sbagliato, ma col sorriso.',
+                   'Ho sbagliato tonalità.', 'Nessuno siam perfetti!'],
+           miss: ['An i é brîsa la {L}!', 'Gnínta {L}!', 'Niente {L}, ràgaz.', 'Niente {L}: stecca!',
+                  'Ciascuno abbiamo i suoi difetti…', 'Mo dai, niente {L}?',
+                  'Niente {L}: pazienza, si canta lo stesso.', 'Ho visto un marziano, ma la {L} no!'],
+           bankrupt: ['A n ò gnanc un góbbi!', 'Che botta, ràgaz!', 'Questo è il blues della bancarotta.',
+                      'Neanche Ubaldo mi presta un soldo!', 'Sfighè fino in fondo!',
+                      'Che sfortuna! Mi serve un bel blues.', 'Mi tocca tornare a cantare in discoteca!',
+                      'Zero spaccato, come a inizio carriera.'],
+           pass: ['Bóna lé, passo!', 'Passo, ràgaz!', 'Adío, passo la mano.',
+                  'Passo: andaggna a bàvver na bérra?', 'Pausa: attacca l\'assolo di sax.',
+                  'Passo il microfono.'],
+           spin: ['Gira, ràgaz!', 'Dai, ruota, a tempo di blues!', 'Gira come un vinile!',
+                  'Andän! Gira!', 'Gira, che si fa balotta!', 'Vai a busso, ruota!',
+                  'Datemi della musica… e gira!', 'Gira, Bulåggna è con me!',
+                  'Gira come un 45 giri!', 'Uno, due, tre, quattro… gira!',
+                  'Gira, che stasera si suona!', 'Ruota, fammi un assolo!'] } }
 };
 const DIFF = { facile: { acc: -.15, thr: .10 }, normale: { acc: 0, thr: 0 }, difficile: { acc: .15, thr: -.08 } };
 
@@ -591,6 +714,9 @@ const silverValue = () => 1000 * Math.min(Math.max(G ? G.round : 1, 1), ROUNDS);
 const MIN_TURNS = 1.5, MAX_TURNS = 4, HUMAN_MAX_TURNS = 2.75, DECEL = 1.3, SPIN_NOISE = .015, POWER_PERIOD = 1100;
 
 const cur = () => G.players[G.current];
+// il giocatore 1 (Fausto): partite salvate prima del 12/12/2026 non hanno il segno "me" ed era sempre il primo
+const meP = () => G.players.find(p => p.me) || G.players[0];
+const firstSeat = () => TEST ? 0 : G.players.indexOf(meP());
 const isSolving = ph => ph === 'solve' || ph === 'final-solve' || ph === 'rapid-solve';
 const hiddenTiles = () => P.tiles.filter(t => t.letter && !t.shown);
 const hiddenCons = () => hiddenTiles().filter(t => !isVowel(t.b));
@@ -668,10 +794,19 @@ async function revealTiles(ts) {
    ===================================================================== */
 function setupPlayers() {
   const s = Store.data.settings;
+  // avversari computer pescati a caso tra tutti i personaggi, ogni partita
+  const cpus = Object.keys(PROFILES).sort(() => Math.random() - .5).map(k => ({ name: PROFILES[k].name, cpu: true, prof: k }));
   let ps;
-  if (TEST) ps = [{ name: 'Dante A', cpu: true, prof: 'dante' }, { name: 'Dante B', cpu: true, prof: 'dante' }, { name: 'Boccaccio', cpu: true, prof: 'boccaccio' }];
-  else if (s.p2 === 'umano') ps = [{ name: s.name || NOME_TITOLO, cpu: false }, { name: s.p2name || 'Giocatore 2', cpu: false }, { name: 'Dante', cpu: true, prof: 'dante' }];
-  else ps = [{ name: s.name || NOME_TITOLO, cpu: false }, { name: 'Dante', cpu: true, prof: 'dante' }, { name: 'Boccaccio', cpu: true, prof: 'boccaccio' }];
+  if (TEST) ps = cpus.slice(0, 3);
+  else {
+    // il giocatore 2 (umano) conta come un computer: anche il suo posto è a caso
+    const me = { name: s.name || NOME_TITOLO, cpu: false, me: true };
+    const others = (s.p2 === 'umano' ? [{ name: s.p2name || 'Giocatore 2', cpu: false }, cpus[0]] : cpus.slice(0, 2))
+      .sort(() => Math.random() - .5);
+    // chi ha vinto la partita precedente siede al centro, con la corona; altrimenti in postazione 1
+    if (Store.data.champ) { me.crown = true; ps = [others[0], me, others[1]]; }
+    else ps = [me, ...others];
+  }
   // round = parziale della manche, total = totale in cassaforte
   return ps.map(p => Object.assign(p, { round: 0, total: 0, jolly: 0 }));
 }
@@ -681,7 +816,7 @@ function renderPlayers() {
   G.players.forEach((p, i) => {
     const d = document.createElement('div');
     d.className = 'pl' + (i === G.current ? ' active' : '');
-    d.innerHTML = `<div class="nm">${p.jolly ? `<span class="jl">★${p.jolly > 1 ? p.jolly : ''}</span> ` : ''}${esc(p.name)}</div>` +
+    d.innerHTML = `<div class="nm">${p.crown ? '<span class="cr">👑</span> ' : ''}${p.jolly ? `<span class="jl">★${p.jolly > 1 ? p.jolly : ''}</span> ` : ''}${esc(p.name)}</div>` +
       `<div class="rd">${fmt(p.round)}</div><div class="tt">Totale <b>${fmt(p.total)}</b></div>`;
     box.appendChild(d);
   });
@@ -1291,7 +1426,7 @@ async function rapidCpuTry(R, forced) {
   const cands = G.players.filter(p => p.cpu && !R.locked.has(p)).sort(() => Math.random() - .5);
   const mult = { facile: .6, normale: 1, difficile: 1.5 }[G.diff] || 1;
   for (const p of cands) {
-    const chance = (p.prof === 'dante' ? .28 : .38) * mult;
+    const chance = PROFILES[p.prof].rapid * mult;
     if (forced || Math.random() < chance) { await cpuRapidAnswer(R, p); return true; }
   }
   return false;
@@ -1301,7 +1436,7 @@ async function cpuRapidAnswer(R, p) {
   G.current = G.players.indexOf(p); renderPlayers(); renderRapid();
   Sound.click(); setMsg(`<b>${esc(p.name)}</b> si prenota!`);
   await sleep(T(1300));
-  const okP = (p.prof === 'dante' ? .9 : .75) + ({ facile: -.15, normale: 0, difficile: .08 }[G.diff] || 0);
+  const okP = PROFILES[p.prof].rapidOk + ({ facile: -.15, normale: 0, difficile: .08 }[G.diff] || 0);
   if (Math.random() < okP) { say(p, 'solve'); await sleep(T(1000)); return roundWon(p); }
   Sound.buzz(); say(p, 'wrong'); if (TEST) G.log.wrong++;
   R.locked.add(p);
@@ -1381,9 +1516,10 @@ async function nextRound() {
   G.used = new Set(); G.value = 0; G.turns = 0; G.solve = null; G.jollySeg = false; G.jollyTaken = false; G.rapid = null;
   const ph = pickPhrase(); P = makePuzzle(ph);
   const rapid = G.round === RAPID_ROUND;
-  // chi inizia: a turno tutti e tre, contando solo le manche con la ruota (la rapida non ha turni)
+  // chi inizia: il giocatore 1 alla prima manche (ovunque sia seduto), poi a turno verso destra
+  // tornando alla postazione 1 dopo la 3; si contano solo le manche con la ruota (la rapida non ha turni)
   const wheelRound = G.round - (G.round > RAPID_ROUND ? 1 : 0);
-  G.current = rapid ? -1 : (wheelRound - 1) % G.players.length;
+  G.current = rapid ? -1 : (firstSeat() + wheelRound - 1) % G.players.length;
   restoreRoundLabel(); showTitle();
   W.dirty = true;   // ridisegna la ruota: nuovo valore dell'argento e Jolly di nuovo al suo posto
   fitBoard(); renderBoard(); renderPlayers();
@@ -1435,8 +1571,13 @@ async function roundWon(p) {
 
 async function endGame() {
   G.phase = 'busy'; SaveGame.clear();
-  const ranking = [...G.players].sort((a, b) => b.total - a.total), w = ranking[0], me = G.players[0];
-  if (!TEST) { const st = Store.data.stats; if (w === me) st.wins++; st.best = Math.max(st.best, me.total); Store.save(); }
+  // a pari merito vince sempre il giocatore 1, ovunque sia seduto
+  const me = meP(), ranking = [...G.players].sort((a, b) => b.total - a.total || (b === me) - (a === me)), w = ranking[0];
+  if (!TEST) {
+    const st = Store.data.stats; if (w === me) st.wins++; st.best = Math.max(st.best, me.total);
+    Store.data.champ = w === me;   // alla prossima partita: al centro se ha vinto, altrimenti in postazione 1
+    Store.save();
+  }
   const list = ranking.map((p, i) => `<div class="rank${p === w ? ' first' : ''}"><span>${i + 1}. ${esc(p.name)}</span><b>${fmt(p.total)}</b></div>`).join('');
   if (TEST) return testDone(ranking);
   if (!w.cpu) {
@@ -1496,7 +1637,7 @@ async function finalResult(ok, why = 'tempo') {
   let i;
   if (ok) {
     Sound.jingleWin(); setMsg('Bravissimo!');
-    if (p === G.players[0]) { Store.data.stats.finals++; Store.save(); }
+    if (p === meP()) { Store.data.stats.finals++; Store.save(); }
     await sleep(T(1300));
     i = await overlay({ title: 'Gioco finale vinto!', html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>Hai vinto (sulla carta) <b>${esc(rnd(PREMI))}</b>!</p>`, buttons: btns });
   } else {
