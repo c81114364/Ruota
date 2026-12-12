@@ -16,7 +16,7 @@
   --tile:34px; --tileh:40px; --tilef:23px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overscroll-behavior:none}
 body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--cream);
   background:linear-gradient(180deg,#151331 0%,#2a2450 60%,#3e2a57 100%);overflow:hidden;
   user-select:none;-webkit-user-select:none}
@@ -470,6 +470,35 @@ const Sound = {
 };
 
 /* =====================================================================
+   SCHERMO ACCESO durante la partita (altrimenti nei turni lunghi dei computer
+   il telefono si spegne e la partita va in pausa). Si spegne normalmente al menu,
+   in pausa e dopo 3 minuti senza tocchi, per non scaricare la batteria.
+   ===================================================================== */
+const Awake = {
+  lock: null, last: 0, busy: false, again: false, IDLE: 3 * 60 * 1000,
+  want() {
+    return !!G && !PAUSED && document.visibilityState === 'visible' && $('#game').classList.contains('active') &&
+      performance.now() - this.last < this.IDLE;
+  },
+  async update() {
+    if (this.busy) { this.again = true; return; }
+    this.busy = true;
+    try {
+      if (this.want()) {
+        if (!this.lock && navigator.wakeLock) {
+          const l = await navigator.wakeLock.request('screen');
+          l.addEventListener('release', () => { if (this.lock === l) this.lock = null; });
+          this.lock = l;
+        }
+      } else if (this.lock) { const l = this.lock; this.lock = null; await l.release(); }
+    } catch (e) { /* non supportato o non concesso: pazienza */ }
+    this.busy = false;
+    if (this.again) { this.again = false; this.update(); }
+  },
+  touch() { this.last = performance.now(); if (!this.lock || !this.want()) this.update(); }
+};
+
+/* =====================================================================
    STATO DI GIOCO
    ===================================================================== */
 let G = null;   // partita
@@ -569,7 +598,7 @@ const hiddenVows = () => hiddenTiles().filter(t => isVowel(t.b));
 const revealedFrac = () => { const L = P.tiles.filter(t => t.letter); return L.filter(t => t.shown).length / L.length; };
 const setMsg = html => { $('#msg').innerHTML = `<span>${html}</span>`; };
 
-function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); Awake.update(); }
 function showPane(name) {
   for (const id of ['actions', 'wheel', 'keys', 'rapid']) $('#p-' + id).classList.toggle('show', id === name);
   if (name === 'wheel') sizeWheel();
@@ -737,15 +766,18 @@ function sizeWheel() {
   const S = Math.floor(Math.max(170, Math.min(pane.clientWidth - 12, pane.clientHeight - 96, 520)));
   if (S !== W.size || W.dirty) {
     W.size = S; W.dirty = false; drawWheel();
-    const gl = $('#glint'), dpr = window.devicePixelRatio || 1;
+    const gl = $('#glint'), dpr = glintDpr();
     gl.width = Math.round(S * dpr); gl.height = Math.round(S * dpr); gl.style.width = S + 'px'; gl.style.height = S + 'px';
   }
   applyWheel(); startGlint();
 }
-// riflesso sullo spicchio d'argento: si accende quando passa sotto la "luce" e ha una banda che scorre
+// riflesso sullo spicchio d'argento: si accende quando passa sotto la "luce" e ha una banda che scorre.
+// Per risparmiare batteria si ridisegna al massimo 30 volte al secondo e a risoluzione non oltre 2×
+// (la ruota sotto resta nitida: è disegnata una volta sola a risoluzione piena)
+const glintDpr = () => Math.min(2, window.devicePixelRatio || 1);
 function drawGlint(now) {
   const c = $('#glint'), S = W.size; if (!S) return;
-  const ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  const ctx = c.getContext('2d'), dpr = glintDpr();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, S, S);
   const R = S / 2, r = R - 7;
   ctx.save(); ctx.translate(R, R);
@@ -773,7 +805,8 @@ function startGlint() {
   if (W.glintOn) return; W.glintOn = true;
   const loop = now => {
     if (!$('#p-wheel').classList.contains('show') || !$('#game').classList.contains('active')) { W.glintOn = false; return; }
-    drawGlint(now); requestAnimationFrame(loop);
+    if (!(now - W.glintT < 32)) { W.glintT = now; drawGlint(now); }   // circa 30 volte al secondo, anche sugli schermi a 120 Hz
+    requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
@@ -1583,7 +1616,7 @@ async function openSettings() {
 
 async function openPauseMenu() {
   if (!G) return;
-  PAUSED = true;
+  PAUSED = true; Awake.update();
   while (true) {
     const i = await overlay({ title: 'Pausa', html: '', buttons: [{ label: 'Riprendi', primary: true },
       { label: `Suoni: ${Sound.on ? 'sì' : 'no'}` }, { label: 'Come si gioca' }, { label: 'Esci dalla partita' }] });
@@ -1596,7 +1629,7 @@ async function openPauseMenu() {
     }
     break;
   }
-  PAUSED = false;
+  PAUSED = false; Awake.update();
 }
 
 
@@ -1658,7 +1691,15 @@ function init() {
     setMsg('Completa le caselle vuote, poi premi <b>Conferma</b>');
   };
   document.addEventListener('keydown', e => {
-    if (!G || $('#overlay').classList.contains('show')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+R, Ctrl+C… non sono lettere chiamate
+    if ($('#overlay').classList.contains('show')) {
+      // Invio = pulsante principale della finestra (se non si è già scelto un altro pulsante con Tab)
+      const a = document.activeElement, inCard = a && a.tagName === 'BUTTON' && $('#ov-card').contains(a);
+      const b = $('#ov-card .btns button');
+      if (e.key === 'Enter' && !e.repeat && !inCard && b) { e.preventDefault(); b.click(); }
+      return;
+    }
+    if (!G) return;
     if (G.phase === 'rapid' && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault(); const h = G.players.find(p => !p.cpu && !G.rapid.locked.has(p)); if (h) rapidBuzz(h); return;
     }
@@ -1680,7 +1721,12 @@ function init() {
       if (Charge.on) { Charge.on = false; const sb = $('#b-dospin'); sb.classList.remove('charging'); sb.querySelector('.lbl').textContent = 'GIRA'; }
       openPauseMenu();
     }
+    Awake.update();   // il sistema toglie il blocco quando l'app va in secondo piano: al ritorno si richiede
   });
+  // ogni tocco o tasto conta come "Fausto è lì"; ogni 20 secondi si controlla se è passato troppo tempo
+  document.addEventListener('pointerdown', () => Awake.touch(), true);
+  document.addEventListener('keydown', () => Awake.touch(), true);
+  setInterval(() => Awake.update(), 20000);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   // online (GitHub Pages) il gioco si installa e funziona anche senza rete
   try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js'); } catch (e) {}
