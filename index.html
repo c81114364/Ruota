@@ -1318,7 +1318,7 @@ function chooseLetter(pool, acc) {
 
 async function cpuTurn(p) {
   G.phase = 'busy'; const pr = prof(p);
-  showPane('keys'); renderKeys(); setMsg(`Tocca a <b>${esc(p.name)}</b>…`);
+  showPane(null); setMsg(`Tocca a <b>${esc(p.name)}</b>…`);   // niente tastiera nei turni degli avversari
   await sleep(T(pr.think));
   const hid = hiddenTiles().length, frac = revealedFrac();
   const canSpin = hiddenCons().length > 0, canVow = p.round >= VOWEL_COST && hiddenVows().length > 0;
@@ -1339,7 +1339,7 @@ async function cpuSpin(p) {
   afterSpin(seg);
 }
 async function cpuConsonant(p) {
-  G.phase = 'busy'; showPane('keys'); renderKeys();
+  G.phase = 'busy'; showPane(null);
   setMsg(G.jollySeg ? `<b>Jolly</b> per <b>${esc(p.name)}</b>…` : `<b>${fmt(G.value)}</b> per <b>${esc(p.name)}</b>…`);
   await sleep(T(prof(p).think));
   const L = chooseLetter([...CONSONANTS].filter(x => !G.used.has(x)), prof(p).acc);
