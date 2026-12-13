@@ -290,7 +290,7 @@ const PREMI = [
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 // versione: la scrive costruisci.py (impronta di gioco e frasi), serve all'aggiornamento automatico
-const VERSIONE = 'a8a31aed30bc';
+const VERSIONE = 'f0a08dd6582a';
 const TEST = 0;   // versione finale: niente collaudo automatico
 let TESTLEFT = TEST;
 const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHLMNPQRSTVZ';
@@ -959,10 +959,35 @@ function flap(dir = 1) {
   clearTimeout(p._flapT); p._flapT = setTimeout(() => p.classList.remove(cls), 60);
 }
 
+// AIUTINO (deciso da Gabriele il 13/12/2026, vale in tutte le manche): l'arrivo viene corretto
+// prima che la ruota parta, quindi la frenata resta naturale.
+// - Fausto: se finirebbe su PASSA o BANCAROTTA, nel 75% dei casi va sullo spicchio confinante più vicino.
+// - Gli altri (computer e un eventuale secondo giocatore): se finirebbero accanto a PASSA o BANCAROTTA,
+//   nel 25% dei casi ci finiscono sopra.
+// Il nuovo arrivo cade in un punto a caso dentro lo spicchio, lontano dai bordi.
+const TRUCCO = { fausto: .75, altri: .25 };
+const isBad = i => SEGMENTS[i].t === 'PASSA' || SEGMENTS[i].t === 'BANCAROTTA';
+function aiutino(a0, dir, total, fausto) {
+  const N = SEGMENTS.length, seg = 2 * Math.PI / N, TAU = 2 * Math.PI;
+  let th = (-(a0 + dir * total)) % TAU; if (th < 0) th += TAU;   // punto della ruota sotto la lancetta all'arrivo
+  const s = Math.floor(th / seg) % N, frac = th / seg - Math.floor(th / seg);
+  const prev = (s + N - 1) % N, next = (s + 1) % N;
+  let to = -1;
+  if (fausto) {
+    if (isBad(s) && Math.random() < TRUCCO.fausto) to = frac < .5 ? prev : next;
+  } else if (!isBad(s) && (isBad(prev) || isBad(next)) && Math.random() < TRUCCO.altri) {
+    to = isBad(prev) && isBad(next) ? (frac < .5 ? prev : next) : isBad(prev) ? prev : next;
+  }
+  if (to < 0) return total;
+  let d = (to + .12 + Math.random() * .76) * seg - th;   // spostamento sotto la lancetta, al massimo uno spicchio e mezzo
+  if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
+  return total - dir * d;   // la ruota gira in verso opposto al punto sotto la lancetta
+}
 // power 0..1 → da MIN_TURNS a MAX_TURNS giri; frenata costante: angolo = totale × (1 − (1−u)²)
 function spinWheel(power, dir, scale = SPEED, maxTurns = MAX_TURNS) {
   return new Promise(res => {
-    const total = (MIN_TURNS + power * (maxTurns - MIN_TURNS)) * 2 * Math.PI * (1 + (Math.random() * 2 - 1) * SPIN_NOISE);
+    let total = (MIN_TURNS + power * (maxTurns - MIN_TURNS)) * 2 * Math.PI * (1 + (Math.random() * 2 - 1) * SPIN_NOISE);
+    total = aiutino(W.angle, dir, total, G && cur() === meP());
     const physSec = Math.sqrt(2 * DECEL * total) / DECEL;
     const dur = Math.max(TEST ? 20 : 0, physSec * 1000 * scale);
     const a0 = W.angle, t0 = performance.now(), tok = GAME_TOKEN;
