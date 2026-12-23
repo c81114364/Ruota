@@ -290,7 +290,7 @@ const PREMI = [
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 // versione: la scrive costruisci.py (impronta di gioco e frasi), serve all'aggiornamento automatico
-const VERSIONE = 'f0a08dd6582a';
+const VERSIONE = '1799e99be5ee';
 const TEST = 0;   // versione finale: niente collaudo automatico
 let TESTLEFT = TEST;
 const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHLMNPQRSTVZ';
@@ -306,6 +306,12 @@ const VOWEL_COST = 500, SOLVE_BONUS = 1000, ROWS = 4, PHONE_COLS = 11, FINAL_SEC
 const ROUNDS = 5, RAPID_ROUND = 3, RAPID_FLASH = 15, RAPID_CPU_FROM = .8, RAPID_ANSWER_SECS = 60;
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 const rnd = a => a[Math.floor(Math.random() * a.length)];
+// mescola in modo equo (sort con un confronto a caso non lo è: certi avversari uscivano molto più di altri)
+const shuffle = a => {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 let SPEED = 1, PAUSED = false, GAME_TOKEN = 0;
@@ -799,14 +805,13 @@ async function revealTiles(ts) {
 function setupPlayers() {
   const s = Store.data.settings;
   // avversari computer pescati a caso tra tutti i personaggi, ogni partita
-  const cpus = Object.keys(PROFILES).sort(() => Math.random() - .5).map(k => ({ name: PROFILES[k].name, cpu: true, prof: k }));
+  const cpus = shuffle(Object.keys(PROFILES)).map(k => ({ name: PROFILES[k].name, cpu: true, prof: k }));
   let ps;
   if (TEST) ps = cpus.slice(0, 3);
   else {
     // il giocatore 2 (umano) conta come un computer: anche il suo posto è a caso
     const me = { name: s.name || NOME_TITOLO, cpu: false, me: true };
-    const others = (s.p2 === 'umano' ? [{ name: s.p2name || 'Giocatore 2', cpu: false }, cpus[0]] : cpus.slice(0, 2))
-      .sort(() => Math.random() - .5);
+    const others = shuffle(s.p2 === 'umano' ? [{ name: s.p2name || 'Giocatore 2', cpu: false }, cpus[0]] : cpus.slice(0, 2));
     // chi ha vinto la partita precedente siede al centro, con la corona; altrimenti in postazione 1
     if (Store.data.champ) { me.crown = true; ps = [others[0], me, others[1]]; }
     else ps = [me, ...others];
@@ -1455,7 +1460,7 @@ async function rapidRound() {
 // gli avversari si prenotano solo quando è scoperto l'80% delle lettere (o a tabellone completo)
 async function rapidCpuTry(R, forced) {
   if (!forced && revealedFrac() < RAPID_CPU_FROM) return false;
-  const cands = G.players.filter(p => p.cpu && !R.locked.has(p)).sort(() => Math.random() - .5);
+  const cands = shuffle(G.players.filter(p => p.cpu && !R.locked.has(p)));
   const mult = { facile: .6, normale: 1, difficile: 1.5 }[G.diff] || 1;
   for (const p of cands) {
     const chance = PROFILES[p.prof].rapid * mult;
@@ -1618,7 +1623,7 @@ async function endGame() {
     return finalRound(w);
   }
   const i = await overlay({ title: `Ha vinto ${esc(w.name)}`, html: list + '<p>Sarà per la prossima!</p>',
-    buttons: [{ label: 'Rivincita', primary: true }, { label: 'Menu' }] });
+    buttons: [{ label: 'Nuova partita', primary: true }, { label: 'Menu principale' }] });
   if (i === 0) newGame(); else goHome();
 }
 
@@ -1679,7 +1684,7 @@ async function finalResult(ok, why = 'tempo') {
   clearInterval(G.timer); SaveGame.clear();
   P.tiles.forEach(t => t.typed = null); G.solve = null;
   for (const t of hiddenTiles()) { t.shown = true; paintTile(t, true); }
-  const btns = [{ label: 'Nuova partita', primary: true }, { label: 'Menu' }];
+  const btns = [{ label: 'Nuova partita', primary: true }, { label: 'Menu principale' }];
   let i;
   if (ok) {
     Sound.jingleWin(); setMsg('Bravissimo!');
