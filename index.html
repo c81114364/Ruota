@@ -125,6 +125,8 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 #b-dospin small{font-size:12px}
 #b-dospin.charging{box-shadow:0 0 0 3px var(--gold),0 4px 0 rgba(0,0,0,.28)}
 #glint{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%}
+/* la ruota sta su un livello suo: mentre gira si ruota l'immagine già pronta invece di ridisegnarla a ogni fotogramma */
+#wheel,#glint{will-change:transform}
 .cell.flash{background:#d6efff;color:#1e4f8a}
 #p-rapid{align-items:center;justify-content:center;gap:18px;padding:8px}
 #rapid-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
@@ -290,7 +292,7 @@ const PREMI = [
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 // versione: la scrive costruisci.py (impronta di gioco e frasi), serve all'aggiornamento automatico
-const VERSIONE = '79f230c5ac39';
+const VERSIONE = '81b545f77ebc';
 const TEST = 0;   // versione finale: niente collaudo automatico
 let TESTLEFT = TEST;
 const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHLMNPQRSTVZ';
