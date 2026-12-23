@@ -187,6 +187,35 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 .dedica{font-size:19px;line-height:1.5}
 .firma{text-align:right;font-style:italic;margin-top:12px;color:var(--peach)}
 
+/* ---------- Tema di Natale (classe "natale" sulla pagina, vedi NATALE nel codice) ---------- */
+.solo-natale{display:none}
+.natale .solo-natale{display:block}
+.natale #home{background:linear-gradient(180deg,#0b1030 0%,#1c2458 34%,#4a4682 60%,#a9749a 82%,#efb3a0 100%)}
+.natale #home .menu{background:linear-gradient(180deg,#e6edfb,#c3cfec);position:relative;z-index:2;margin-top:-1px}
+.natale #home .b-ghost{background:#37386d;border-color:#4d4f8a}
+.natale .monte-davanti{fill:#e6edfb}
+.natale .monte-mezzo{fill:#aab8de}
+#neve{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+/* tre fogli di fiocchi che scorrono: si muovono solo livelli già disegnati, quindi costa pochissimo */
+#neve i{position:absolute;left:-40px;right:-40px;top:calc(-1 * var(--h));bottom:0;background-repeat:repeat;
+  background-size:var(--l) var(--h);animation:nevica var(--t) linear infinite;will-change:transform}
+@keyframes nevica{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(14px,calc(var(--h)*.25),0)}
+  50%{transform:translate3d(0,calc(var(--h)*.5),0)}75%{transform:translate3d(-14px,calc(var(--h)*.75),0)}
+  100%{transform:translate3d(0,var(--h),0)}}
+#luci-casa{position:relative;width:min(100%,560px);aspect-ratio:400/46;margin:6px auto 0}
+#luci-casa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#luci-casa svg.lum{animation:lume 3.2s ease-in-out infinite;will-change:opacity}
+@keyframes lume{0%,100%{opacity:1}50%{opacity:.25}}
+/* lucine sul bordo del tabellone: ferme durante il gioco, lampeggiano quando qualcuno indovina */
+#board{position:relative}
+.luci{position:absolute;inset:-1px;pointer-events:none}
+.luci i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--c);
+  box-shadow:0 0 5px 1px var(--c),inset 0 0 2px 1px rgba(255,255,255,.75)}
+.festa .luci{animation:lampo .5s steps(1) infinite}
+.festa .luci.b{animation-delay:-.25s}
+@keyframes lampo{0%{opacity:1}50%{opacity:.12}}
+@media (prefers-reduced-motion:reduce){ #neve i,#luci-casa svg.lum,.festa .luci{animation:none} }
+
 /* ---------- Schermo largo (PC) ---------- */
 @media (max-height:760px){ .key{font-size:25px} #keys{gap:5px} .krow{min-height:36px;gap:6px} .krow.kvow{margin-bottom:4px;padding-bottom:5px} }
 @media (min-width:900px) and (orientation:landscape){
@@ -204,10 +233,12 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 <!-- ================= SCHERMATA INIZIALE ================= -->
 <section id="home" class="screen active">
   <div class="stars"></div>
+  <div id="neve" class="solo-natale" aria-hidden="true"></div>
   <div class="title">
     <div class="t1">La Ruota di</div>
     <div class="t2" id="home-name">Fausto</div>
     <div class="t3">tra canzoni, strade e montagne</div>
+    <div id="luci-casa" class="solo-natale" aria-hidden="true"></div>
   </div>
   <svg class="mount" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -219,11 +250,22 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
       </linearGradient>
     </defs>
     <path d="M0 175 L35 150 L62 160 L100 126 L132 148 L160 136 L190 150 L230 128 L262 118 L300 142 L338 124 L372 140 L400 132 L400 240 L0 240Z" fill="url(#gFar)" opacity=".75"/>
+    <path class="solo-natale" d="M0 175 L35 150 L62 160 L100 126 L132 148 L160 136 L190 150 L230 128 L262 118 L300 142 L338 124 L372 140 L400 132 L400 143 L388 141 L372 151 L356 143 L338 138 L322 146 L300 153 L280 141 L262 133 L246 141 L230 141 L210 152 L190 161 L174 150 L160 148 L146 157 L132 160 L116 148 L100 141 L84 155 L62 171 L48 163 L35 163 L16 176 L0 186Z" fill="#dfe7f8" opacity=".55"/>
     <path d="M116 204 L124 146 L130 108 L136 84 L142 72 L148 80 L153 106 L158 140 L165 204Z" fill="url(#gRock)"/>
     <path d="M156 204 L164 134 L169 88 L175 58 L184 40 L195 37 L205 45 L211 68 L216 106 L222 152 L229 204Z" fill="url(#gRock)"/>
     <path d="M221 204 L228 144 L234 100 L241 68 L251 53 L262 57 L270 76 L276 110 L284 154 L293 204Z" fill="url(#gRock)"/>
-    <path d="M70 240 L112 198 L150 192 L200 196 L250 191 L298 200 L345 240Z" fill="#3a2a52"/>
-    <path d="M0 240 L0 208 L48 194 L96 212 L150 224 L210 214 L270 226 L330 208 L400 216 L400 240Z" fill="#221a3d"/>
+    <g class="solo-natale">
+      <!-- neve sulle Tre Cime, sulle cenge e ai loro piedi -->
+      <path d="M130 108 L136 84 L142 72 L148 80 L153 106 L149 99 L146 109 L142 96 L138 108 L134 99Z" fill="#f4f8ff"/>
+      <path d="M169 88 L175 58 L184 40 L195 37 L205 45 L211 68 L214 91 L208 77 L204 90 L198 70 L193 84 L187 68 L181 86 L175 75Z" fill="#f4f8ff"/>
+      <path d="M234 100 L241 68 L251 53 L262 57 L270 76 L274 98 L268 86 L263 97 L257 78 L252 92 L246 77 L240 95Z" fill="#f4f8ff"/>
+      <path d="M126 134 L137 129 L149 135 L156 130 L157 135 L148 141 L137 135 L125 140Z" fill="#e6eefb" opacity=".9"/>
+      <path d="M165 126 L178 119 L192 127 L206 119 L218 127 L219 133 L206 126 L192 134 L178 126 L164 133Z" fill="#e6eefb" opacity=".9"/>
+      <path d="M229 137 L242 129 L256 137 L269 130 L280 136 L281 142 L269 137 L256 144 L242 136 L228 143Z" fill="#e6eefb" opacity=".9"/>
+      <path d="M118 188 L134 176 L150 184 L163 176 L180 186 L198 175 L214 185 L226 176 L244 186 L262 175 L288 188 L293 206 L116 206Z" fill="#c9d5f0"/>
+    </g>
+    <path class="monte-mezzo" d="M70 240 L112 198 L150 192 L200 196 L250 191 L298 200 L345 240Z" fill="#3a2a52"/>
+    <path class="monte-davanti" d="M0 240 L0 208 L48 194 L96 212 L150 224 L210 214 L270 226 L330 208 L400 216 L400 240Z" fill="#221a3d"/>
   </svg>
   <div class="menu">
     <button id="h-cont" class="big b-sol" style="display:none">Continua la partita<small></small></button>
@@ -279,6 +321,10 @@ const DEDICA = {
    nel blocco <script> qui sopra): vedi le istruzioni in cima a quel file.
    ===================================================================== */
 
+// TEMA DI NATALE: si accende da solo dal 1° dicembre al 6 gennaio (data del telefono), poi il gioco torna normale.
+// Neve e lucine nella schermata iniziale, lucine sul tabellone, melodie di Natale al posto della fanfara.
+const NATALE = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6))(new Date());
+
 const PREMI = [
   'un weekend a San Candido', 'una cena al Rifugio Locatelli, con vista sulle Tre Cime',
   'un viaggio Bologna–Cortina (il percorso lo scegli tu)', 'una scorta di canederli per tutto l\'inverno',
@@ -292,7 +338,7 @@ const PREMI = [
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 // versione: la scrive costruisci.py (impronta di gioco e frasi), serve all'aggiornamento automatico
-const VERSIONE = '81b545f77ebc';
+const VERSIONE = '5e53fd24f804';
 const TEST = 0;   // versione finale: niente collaudo automatico
 let TESTLEFT = TEST;
 const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHLMNPQRSTVZ';
@@ -404,6 +450,13 @@ const SaveGame = {
 /* =====================================================================
    SUONI (generati, nessun file esterno)
    ===================================================================== */
+// melodie di Natale: nota e durata. Jingle Bells (Pierpont, 1857) in quarti; Tu scendi dalle stelle
+// (sant'Alfonso de' Liguori, Settecento) in ottavi, 6/8.
+const SCALA = { sol_: -5, do: 0, re: 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 };
+const MELODIE = {
+  jingle: { tempo: .23, note: 'mi1 mi1 mi2 mi1 mi1 mi2 mi1 sol1 do1.5 re.5 mi4', bassi: 'do sol do sol do sol do do' },
+  stelle: { tempo: .25, note: 'sol1 sol2 la1 sol2 fa1 fa1 mi4 re1 mi1 fa1 sol1 sol1 fa1 mi1 re5 mi1 re2 mi1 fa2 mi1 re3 la3 sol1 la1 sol1 fa1 mi1 re1 do5' }
+};
 const Sound = {
   ctx: null, on: true,
   init() {
@@ -417,7 +470,7 @@ const Sound = {
       o.type = type; o.frequency.setValueAtTime(freq, t);
       if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + .03);
+      o.connect(g); g.connect(this.out || this.ctx.destination); o.start(t); o.stop(t + dur + .03);
     } catch (e) {}
   },
   tick() { this.tone(1900, .025, 'square', .045); },
@@ -465,11 +518,13 @@ const Sound = {
       const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
       s.buffer = buf; f.type = 'highpass'; f.frequency.value = freq;
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      s.connect(f); f.connect(g); g.connect(this.ctx.destination); s.start(t); s.stop(t + dur + .02);
+      s.connect(f); f.connect(g); g.connect(this.out || this.ctx.destination); s.start(t); s.stop(t + dur + .02);
     } catch (e) {}
   },
   // tabellone risolto: fanfara energica (terzina, salita, accordo pieno con rullata e piatto)
-  jingleWin() {
+  // finale = gioco finale vinto. A Natale: Jingle Bells nelle manche, Tu scendi dalle stelle nel finale
+  jingleWin(finale) {
+    if (NATALE) return this.melodia(finale ? 'stelle' : 'jingle');
     const b = (f, w, d, v = .17) => this.brass(f, w, d, v);
     [[392, 0], [392, .08], [392, .16]].forEach(([f, w]) => b(f, w, .07, .15));
     b(523, .25, .14); b(659, .4, .1); b(784, .51, .1); b(1047, .62, .16);
@@ -480,6 +535,31 @@ const Sound = {
     for (let k = 0; k < 6; k++) this.noise(.66 + k * .04, .04, .05 + k * .01, 2500);
     this.noise(.91, 1.2, .1, 5000);
     this.tone(2093, .9, 'sine', .05, .95);
+  },
+  // melodie di Natale, suonate da campanelle; una melodia nuova spegne quella di prima
+  melodia(nome) {
+    if (!this.on || !this.ctx) return;
+    this.zitta();
+    const m = MELODIE[nome], u = m.tempo, bus = this.ctx.createGain();
+    bus.connect(this.ctx.destination); this.musica = this.out = bus;
+    let t = .05;
+    for (const x of m.note.split(' ')) {
+      const [, n, d] = x.match(/([a-z]+)([\d.]+)/), f = 523.25 * Math.pow(2, SCALA[n] / 12), lungo = d * u;
+      this.tone(f, Math.max(.5, lungo * 1.5), 'triangle', .2, t); this.tone(f * 2, .45, 'sine', .07, t); this.tone(f * 3, .2, 'sine', .035, t);
+      t += lungo;
+    }
+    const fine = t - .1;
+    if (nome === 'jingle') {   // sonagli della slitta a ogni tempo e bassi
+      for (let k = 0; .05 + k * u < fine; k++) this.noise(.05 + k * u, .07, k % 2 ? .025 : .045, 7000);
+      m.bassi.split(' ').forEach((n, i) => { if (n !== '-') this.tone(261.63 * Math.pow(2, SCALA[n] / 12), .4, 'triangle', .11, .05 + i * 2 * u); });
+    } else {                   // bordone di zampogna: do e sol tenuti, uno per battuta
+      for (let k = u + .05; k < fine; k += 6 * u) for (const f of [261.63, 392]) this.tone(f, 6 * u, 'triangle', .05, k);
+    }
+    this.out = null;
+  },
+  zitta() {
+    const b = this.musica; this.musica = null; if (!b || !this.ctx) return;
+    try { b.gain.setTargetAtTime(0, this.ctx.currentTime, .06); setTimeout(() => b.disconnect(), 500); } catch (e) {}
   },
   // Passa e Bancarotta: il classico "wah wah wah waaah" che scende
   jingleBad() {
@@ -775,7 +855,7 @@ function fitBoard() {
 }
 
 function renderBoard() {
-  const cols = BOARD.cols, board = $('#board');
+  const cols = BOARD.cols, board = $('#board'); board.classList.remove('festa');
   board.style.gridTemplateColumns = `repeat(${cols}, var(--tile))`;
   board.innerHTML = '';
   const cells = [];
@@ -785,6 +865,7 @@ function renderBoard() {
     const cell = cells[pos[k].r * cols + pos[k].c];
     t.el = cell; cell.onclick = () => onTileTap(t.i); paintTile(t);
   });
+  if (NATALE) lucineTabellone(board);
 }
 
 function paintTile(t, anim) {
@@ -804,6 +885,57 @@ async function revealTiles(ts) {
   for (const t of ts) { t.lit = true; paintTile(t); Sound.ding(); await sleep(T(420)); }
   await sleep(T(250));
   for (const t of ts) { t.lit = false; t.shown = true; paintTile(t, true); }
+}
+
+/* =====================================================================
+   TEMA DI NATALE: neve e lucine
+   ===================================================================== */
+const COLORI_LUCI = ['#ff5a5a', '#ffd43b', '#4fe08a', '#5cc3ff'];
+// lucine sul bordo del tabellone, in due gruppi alternati
+function lucineTabellone(board) {
+  const punti = [], N = 12, V = 5;   // in senso orario: sopra, a destra, sotto, a sinistra
+  for (let i = 0; i < N; i++) punti.push([(i + .5) / N, 0]);
+  for (let i = 0; i < V; i++) punti.push([1, (i + .5) / V]);
+  for (let i = N - 1; i >= 0; i--) punti.push([(i + .5) / N, 1]);
+  for (let i = V - 1; i >= 0; i--) punti.push([0, (i + .5) / V]);
+  for (const g of [0, 1]) {
+    const d = document.createElement('div'); d.className = 'luci' + (g ? ' b' : '');
+    d.innerHTML = punti.map(([x, y], i) => i % 2 === g ? `<i style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%;--c:${COLORI_LUCI[i % 4]}"></i>` : '').join('');
+    board.appendChild(d);
+  }
+}
+// qualcuno ha indovinato: le lucine lampeggiano per qualche secondo
+function festaLuci() {
+  if (!NATALE) return;
+  const b = $('#board'); b.classList.add('festa');
+  clearTimeout(b._festaT); b._festaT = setTimeout(() => b.classList.remove('festa'), 8000);
+}
+function preparaNatale() {
+  document.documentElement.classList.toggle('natale', NATALE);
+  if (!NATALE) return;
+  // neve: tre fogli con fiocchi di grandezza e velocità diverse, più vicini = più grandi e più veloci
+  for (const [lato, alto, quanti, r, op, sec] of [[470, 380, 44, 1.1, .6, 38], [560, 460, 32, 1.9, .75, 28], [650, 560, 20, 3, .9, 21]]) {
+    const c = document.createElement('canvas'), q = 2; c.width = lato * q; c.height = alto * q;
+    const x = c.getContext('2d'); x.scale(q, q); x.fillStyle = '#fff';
+    for (let i = 0; i < quanti; i++) {
+      const rr = r * (.7 + Math.random() * .6), px = 5 + Math.random() * (lato - 10), py = 5 + Math.random() * (alto - 10);
+      x.globalAlpha = op * .35; x.beginPath(); x.arc(px, py, rr * 1.6, 0, 7); x.fill();
+      x.globalAlpha = op; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
+    }
+    const f = document.createElement('i');
+    f.style.cssText = `--l:${lato}px;--h:${alto}px;--t:${sec}s;background-image:url(${c.toDataURL()})`;
+    $('#neve').appendChild(f);
+  }
+  // filo di lucine sotto il titolo: quattro festoni; ogni colore è un livello che si accende e si spegne piano
+  const y = x => 8 + 26 * (1 - Math.pow(((x % 100) - 50) / 50, 2));
+  let filo = 'M0 8'; for (let x = 4; x <= 400; x += 4) filo += ` L${x} ${(x % 100 ? y(x) : 8).toFixed(1)}`;
+  const xs = []; for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) xs.push(k * 100 + 10 + j * 20);
+  const svg = (cls, dentro, st = '') => `<svg viewBox="0 0 400 46" class="${cls}" style="${st}">${dentro}</svg>`;
+  const lampadina = (x, col, spenta) => `<g transform="translate(${x} ${y(x).toFixed(1)})">` +
+    (spenta ? `<rect x="-2" y="-1" width="4" height="4" rx="1" fill="#1f5a3a"/><ellipse cy="7" rx="3.4" ry="4.6" fill="${col}" opacity=".35"/>`
+      : `<circle cy="7" r="9" fill="${col}" opacity=".22"/><circle cy="7" r="6" fill="${col}" opacity=".3"/><ellipse cy="7" rx="3.4" ry="4.6" fill="${col}"/><ellipse cx="-1" cy="5.6" rx="1" ry="1.6" fill="#fff" opacity=".85"/>`) + '</g>';
+  $('#luci-casa').innerHTML = svg('', `<path d="${filo}" fill="none" stroke="#1f5a3a" stroke-width="1.6"/>` + xs.map((x, i) => lampadina(x, COLORI_LUCI[i % 4], true)).join('')) +
+    COLORI_LUCI.map((col, k) => svg('lum', xs.map((x, i) => i % 4 === k ? lampadina(x, col) : '').join(''), `animation-delay:${-k * .8}s`)).join('');
 }
 
 /* =====================================================================
@@ -1603,6 +1735,7 @@ async function roundWon(p) {
   const bestOther = Math.max(...others.map(q => q.total)), wasBehind = p.total <= bestOther;
   for (const t of hiddenTiles()) { t.shown = true; paintTile(t, true); }
   if (p.cpu) Sound.ding(); else Sound.jingleWin();   // la fanfara solo per i giocatori umani
+  festaLuci();
   // solo chi indovina porta il parziale nel totale, più il premio del tabellone
   const part = p.round, gained = part + SOLVE_BONUS;
   p.total += gained; p.round = 0;
@@ -1704,7 +1837,7 @@ async function finalResult(ok, why = 'tempo') {
   const btns = [{ label: 'Nuova partita', primary: true }, { label: 'Menu principale' }];
   let i;
   if (ok) {
-    Sound.jingleWin(); setMsg('Bravissimo!');
+    Sound.jingleWin(true); festaLuci(); setMsg('Bravissimo!');
     if (p === meP()) { Store.data.stats.finals++; Store.save(); }
     await sleep(T(1300));
     i = await overlay({ title: 'Gioco finale vinto!', html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}<p>Hai vinto (sulla carta) <b>${esc(rnd(PREMI))}</b>!</p>`, buttons: btns });
@@ -1771,7 +1904,7 @@ const Aggiorna = {
 function goHome() {
   GAME_TOKEN++; PAUSED = false;
   if (G && G.timer) clearInterval(G.timer);
-  G = null; P = null; $('#overlay').classList.remove('show');
+  G = null; P = null; $('#overlay').classList.remove('show'); Sound.zitta();
   showScreen('home'); updateHome();
 }
 function updateHome() {
@@ -1866,7 +1999,7 @@ async function openPauseMenu() {
   while (true) {
     const i = await overlay({ title: 'Pausa', html: '', buttons: [{ label: 'Riprendi', primary: true },
       { label: `Suoni: ${Sound.on ? 'sì' : 'no'}` }, { label: 'Come si gioca' }, { label: 'Esci dalla partita' }] });
-    if (i === 1) { Sound.on = !Sound.on; Store.data.settings.sound = Sound.on; Store.save(); continue; }
+    if (i === 1) { Sound.on = !Sound.on; if (!Sound.on) Sound.zitta(); Store.data.settings.sound = Sound.on; Store.save(); continue; }
     if (i === 2) { await openRules(); continue; }
     if (i === 3) {
       const j = await overlay({ title: 'Uscire?', html: '<p>La partita resta salvata: la riprendi con <b>Continua la partita</b>.</p>', buttons: [{ label: 'Sì, esci', primary: true }, { label: 'No, continuo' }] });
@@ -1892,7 +2025,7 @@ function init() {
   { const ok = new Set(PHRASES.map(p => p.text)); Store.data.used = Store.data.used.filter(t => ok.has(t)); }
   Sound.on = !!Store.data.settings.sound;
   $('#home-name').textContent = NOME_TITOLO;
-  buildKeys(); setupWheelDrag();
+  buildKeys(); setupWheelDrag(); preparaNatale();
   $('#h-play').onclick = async () => {
     Sound.init();
     if (SaveGame.load()) {
