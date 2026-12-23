@@ -290,7 +290,7 @@ const PREMI = [
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 // versione: la scrive costruisci.py (impronta di gioco e frasi), serve all'aggiornamento automatico
-const VERSIONE = '1799e99be5ee';
+const VERSIONE = '79f230c5ac39';
 const TEST = 0;   // versione finale: niente collaudo automatico
 let TESTLEFT = TEST;
 const VOWELS = 'AEIOU', CONSONANTS = 'BCDFGHLMNPQRSTVZ';
@@ -322,6 +322,11 @@ const sleep = ms => new Promise(res => {
   const chk = () => { if (tok !== GAME_TOKEN) return; if (PAUSED) return setTimeout(chk, 120); res(); };
   setTimeout(chk, ms);
 });
+
+// doppi tocchi: quando una finestra si apre o si chiude, per un attimo i tocchi non contano, così il secondo
+// tocco non finisce su quello che è appena comparso sotto il dito (per esempio Via! e subito PRENOTO)
+let tapLock = 0;
+const lockTaps = () => { tapLock = performance.now() + 400; };
 
 /* ---------- Impaginazione della frase sul tabellone ---------- */
 function computeLayout(text, cols, rows) {
@@ -1013,12 +1018,12 @@ function setupWheelDrag() {
   const c = $('#wheel'); let drag = null;
   const angOf = e => { const r = c.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
   c.addEventListener('pointerdown', e => {
-    if (!G || G.phase !== 'spin') return;
+    if (!G || G.phase !== 'spin' || (drag && !e.isPrimary)) return;   // conta un dito solo: un secondo appoggiato farebbe saltare la ruota
     Sound.init(); c.setPointerCapture(e.pointerId);
-    drag = { last: angOf(e), start: W.angle, samples: [{ t: performance.now(), a: W.angle }], seg: segIndexAt(W.angle) };
+    drag = { id: e.pointerId, last: angOf(e), start: W.angle, samples: [{ t: performance.now(), a: W.angle }], seg: segIndexAt(W.angle) };
   });
   c.addEventListener('pointermove', e => {
-    if (!drag || !G || G.phase !== 'spin') return;
+    if (!drag || e.pointerId !== drag.id || !G || G.phase !== 'spin') return;
     const a = angOf(e); let d = a - drag.last;
     if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
     drag.last = a; W.angle += d; applyWheel();
@@ -1026,8 +1031,8 @@ function setupWheelDrag() {
     const now = performance.now(); drag.samples.push({ t: now, a: W.angle });
     while (drag.samples.length > 2 && now - drag.samples[0].t > 120) drag.samples.shift();
   });
-  const end = () => {
-    if (!drag) return; const sm = drag.samples, start = drag.start; drag = null;
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return; const sm = drag.samples, start = drag.start; drag = null;
     if (!G || G.phase !== 'spin') return;
     const now = performance.now(), f = sm[0], l = sm[sm.length - 1];
     const w = (l.a - f.a) / Math.max(1, l.t - f.t) * 1000;   // radianti al secondo
@@ -1094,6 +1099,7 @@ function flashKey(L) { const b = document.querySelector(`.key[data-k="${L}"]`); 
 
 function onKey(L) {
   if (!G || performance.now() < (G.keyLockUntil || 0)) return;
+  if (!isVowel(L) && !CONSONANTS.includes(L)) return;   // J K W X Y (dalla tastiera del PC) sono già scoperte: non si chiamano
   Sound.init(); const ph = G.phase;
   if (ph === 'consonant' && !isVowel(L)) { G.phase = 'busy'; Sound.click(); callLetter(L, 'C'); }
   else if (ph === 'vowel' && isVowel(L)) { G.phase = 'busy'; Sound.click(); callLetter(L, 'V'); }
@@ -1183,6 +1189,11 @@ function chargeEnd() {
   b.style.setProperty('--pow', (p * 100).toFixed(1) + '%');
   b.classList.remove('charging'); b.querySelector('.lbl').textContent = 'GIRA';
   if (G && G.phase === 'spin') humanSpin(p, 1);
+}
+function chargeCancel() {
+  if (!Charge.on) return;
+  Charge.on = false;
+  const b = $('#b-dospin'); b.style.setProperty('--pow', '0%'); b.classList.remove('charging'); b.querySelector('.lbl').textContent = 'GIRA';
 }
 async function afterSpin(seg) {
   setHub(segLabel(seg));
@@ -1423,7 +1434,7 @@ function updateRapidInfo() {
     : `Lettere scoperte: <b>${f}%</b>` + (f >= RAPID_CPU_FROM * 100 ? ' · ora possono rispondere anche gli avversari!' : '');
 }
 async function rapidRound() {
-  const R = G.rapid = { tick: 0, locked: new Set(), stopped: false, done: false, flash: null, fullSince: 0 };
+  const R = G.rapid = { tick: 0, locked: new Set(), stopped: false, done: false, flash: null, fullWait: 0 };
   G.phase = 'rapid'; renderPlayers(); renderRapid(); showPane('rapid');
   setMsg('Le lettere compaiono una alla volta: premi <b>PRENOTO</b> appena conosci la frase');
   const alive = () => !R.done && G && G.rapid === R;
@@ -1435,9 +1446,8 @@ async function rapidRound() {
       // tabellone completo: rispondono i computer rimasti, altrimenti si aspetta un po' il giocatore
       if (await rapidCpuTry(R, true)) continue;
       if (!alive()) return;
-      if (!R.fullSince) R.fullSince = performance.now();
       const humanFree = G.players.some(p => !p.cpu && !R.locked.has(p));
-      if (humanFree && performance.now() - R.fullSince < 15000 / (TEST ? 100 : 1)) { await sleep(300); continue; }
+      if (humanFree && R.fullWait < 15000) { await sleep(300); R.fullWait += 300; continue; }   // 15 secondi, senza contare le pause
       return rapidNobody(R);
     }
     R.tick++;
@@ -1511,6 +1521,7 @@ async function rapidNobody(R) {
   clearInterval(G.timer); restoreRoundLabel();
   if (TEST) G.log.solves.push({ who: 'nessuno', frac: +revealedFrac().toFixed(2), rapid: true });
   for (const t of hiddenTiles()) { t.shown = true; paintTile(t, true); }
+  SaveGame.save('next');
   Sound.bankrupt(); setMsg('Nessuno ha indovinato');
   await sleep(T(1300));
   await overlay({ title: 'Nessuno ha indovinato', html: `<div class="phrase">${esc(P.text)}</div>${infoHtml()}`,
@@ -1594,6 +1605,7 @@ async function roundWon(p) {
   const part = p.round, gained = part + SOLVE_BONUS;
   p.total += gained; p.round = 0;
   G.players.forEach(q => { q.round = 0; });
+  SaveGame.save('next');   // manche conclusa: se si chiude il gioco adesso, si riprende dalla prossima
   renderPlayers();
   setMsg(`<b>${esc(p.name)}</b> ha indovinato! +${fmt(gained)}`);
   await sleep(T(1300));
@@ -1618,9 +1630,12 @@ async function endGame() {
   const list = ranking.map((p, i) => `<div class="rank${p === w ? ' first' : ''}"><span>${i + 1}. ${esc(p.name)}</span><b>${fmt(p.total)}</b></div>`).join('');
   if (TEST) return testDone(ranking);
   if (!w.cpu) {
+    // la frase del finale si sceglie e si salva già qui: chiudendo il gioco su questa finestra il finale non si perde
+    const ph = pickPhrase();
+    G.current = G.players.indexOf(w); P = makePuzzle(ph); SaveGame.save('final');
     await overlay({ title: `Ha vinto ${esc(w.name)}!`, html: list + `<p>Ora il <b>gioco finale</b>: scegli 4 consonanti e 1 vocale, poi hai ${FINAL_SECONDS} secondi per pensarci; quando tocchi <b>RISOLVI</b> ne hai altri ${FINAL_SECONDS} e <b>un solo tentativo</b> per scrivere la frase.</p>`,
       buttons: [{ label: 'Al gioco finale!', primary: true }] });
-    return finalRound(w);
+    return finalRound(w, ph);
   }
   const i = await overlay({ title: `Ha vinto ${esc(w.name)}`, html: list + '<p>Sarà per la prossima!</p>',
     buttons: [{ label: 'Nuova partita', primary: true }, { label: 'Menu principale' }] });
@@ -1711,10 +1726,10 @@ function overlay({ title, html, buttons = [{ label: 'OK', primary: true }] }) {
     buttons.forEach((b, i) => {
       const el = document.createElement('button');
       el.className = 'big ' + (b.primary ? 'b-spin' : 'b-ghost'); el.textContent = b.label;
-      el.onclick = () => { Sound.init(); Sound.click(); ov.classList.remove('show'); res(i); };
+      el.onclick = () => { Sound.init(); Sound.click(); ov.classList.remove('show'); lockTaps(); res(i); };
       bx.appendChild(el);
     });
-    ov.classList.add('show');
+    ov.classList.add('show'); lockTaps();
     if (TEST) setTimeout(() => { if (ov.classList.contains('show')) { ov.classList.remove('show'); res(0); } }, 5);
   });
 }
@@ -1761,7 +1776,9 @@ function updateHome() {
   Aggiorna.ricarica();
   const d = SaveGame.load(), b = $('#h-cont');
   b.style.display = d ? '' : 'none';
-  if (d) b.querySelector('small').textContent = d.stage === 'final' ? 'gioco finale' : `manche ${d.G.round} di ${d.G.rounds}`;
+  if (!d) return;
+  const r = d.G.round + (d.stage === 'next' ? 1 : 0);   // 'next' = manche conclusa, si riparte dalla successiva
+  b.querySelector('small').textContent = d.stage === 'final' ? 'gioco finale' : r > d.G.rounds ? 'classifica finale' : `manche ${r} di ${d.G.rounds}`;
 }
 function resumeGame(d) {
   GAME_TOKEN++; PAUSED = false;
@@ -1776,8 +1793,9 @@ function resumeGame(d) {
   showScreen('game');
   if (d.stage === 'final') { fitBoard(); return finalRound(G.players[G.current], ph); }
   P = makePuzzle(ph);
-  if (d.stage === 'turn') P.tiles.forEach((t, i) => { if (d.P.shown[i]) t.shown = true; });
+  if (d.stage === 'turn' || d.stage === 'next') P.tiles.forEach((t, i) => { if (d.P.shown[i]) t.shown = true; });
   restoreRoundLabel(); showTitle(); fitBoard(); renderBoard(); renderPlayers();
+  if (d.stage === 'next') { showPane(null); setMsg('Partita ripresa'); return nextRound(); }
   showPane('keys'); renderKeys();
   if (d.stage === 'rapid') { setMsg('Si riprende la manche rapida'); return rapidRound(); }
   setMsg('Partita ripresa'); startTurn();
@@ -1837,12 +1855,12 @@ async function openSettings() {
   if (i !== 0) return;
   tmp.name = $('#set-name').value.trim() || NOME_TITOLO;
   tmp.p2name = $('#set-p2name').value.trim();
-  Store.data.settings = tmp; Store.save();
+  Store.data.settings = tmp; Store.save(); Sound.on = !!tmp.sound;
 }
 
 async function openPauseMenu() {
   if (!G) return;
-  PAUSED = true; Awake.update();
+  PAUSED = true; chargeCancel(); Awake.update();
   while (true) {
     const i = await overlay({ title: 'Pausa', html: '', buttons: [{ label: 'Riprendi', primary: true },
       { label: `Suoni: ${Sound.on ? 'sì' : 'no'}` }, { label: 'Come si gioca' }, { label: 'Esci dalla partita' }] });
@@ -1909,13 +1927,16 @@ function init() {
     const p = cur(); if (p.round < VOWEL_COST || !hiddenVows().length) return;
     Sound.init(); p.round -= VOWEL_COST; renderPlayers();
     G.phase = 'vowel'; showPane('keys'); renderKeys();
+    G.keyLockUntil = performance.now() + 500;   // un doppio tocco non deve scegliere anche la lettera
     setMsg(`Hai comprato una vocale (−${fmt(VOWEL_COST)}). Quale?`);
   };
   $('#b-sol').onclick = () => {
     if (!G || G.phase !== 'actions') return;
     Sound.init(); enterSolve('normal');
+    G.keyLockUntil = performance.now() + 500;
     setMsg('Completa le caselle vuote, poi premi <b>Conferma</b>');
   };
+  for (const ev of ['click', 'pointerdown']) document.addEventListener(ev, e => { if (performance.now() < tapLock) e.stopPropagation(); }, true);
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+R, Ctrl+C… non sono lettere chiamate
     if ($('#overlay').classList.contains('show')) {
@@ -1944,10 +1965,7 @@ function init() {
   // se il telefono passa a un'altra app (per esempio una telefonata) la partita va in pausa:
   // così non scadono i secondi del gioco finale o della rapida e le lettere non continuano a uscire
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && G && !TEST && !PAUSED && !$('#overlay').classList.contains('show')) {
-      if (Charge.on) { Charge.on = false; const sb = $('#b-dospin'); sb.classList.remove('charging'); sb.querySelector('.lbl').textContent = 'GIRA'; }
-      openPauseMenu();
-    }
+    if (document.hidden && G && !TEST && !PAUSED && !$('#overlay').classList.contains('show')) openPauseMenu();
     Awake.update();   // il sistema toglie il blocco quando l'app va in secondo piano: al ritorno si richiede
     if (!document.hidden) Aggiorna.controlla(15000);
   });
